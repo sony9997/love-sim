@@ -118,6 +118,7 @@ describe('Relationship System', () => {
             flags: {},
             currentScriptId: null,
             language: 'zh',
+            dialogueKey: 0,
             ...overrides,
         });
 

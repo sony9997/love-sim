@@ -41,6 +41,7 @@ function createCompleteGameState(
         flags: {},
         currentScriptId: null,
         language: 'zh' as const,
+        dialogueKey: 0,
     };
 }
 

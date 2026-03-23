@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/lib/store';
 import { Script, ChoiceOption, SCRIPTS, ScriptAction } from '@/lib/game-data/scripts';
 import { CHARACTERS } from '@/lib/game-data/characters';
 import { AIService } from '@/lib/ai-service';
 import { CharacterId, ExtendedAgentState } from '@/lib/game-data/types';
-import { addAgentMemory, getRecentMemories } from '@/lib/agent/memory';
+import { addAgentMemory } from '@/lib/agent/memory';
 import { updateRelationshipStatus } from '@/lib/agent/relationship';
 
 interface DialogueSystemProps {
@@ -20,7 +20,81 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
     const [playerInput, setPlayerInput] = useState('');
-    const { setFlag, modStats, updateRelationship, setPlayerLocation, advanceTime, language, triggerDialogue } = useGameStore();
+    const [activeCharacterId, setActiveCharacterId] = useState<CharacterId | null>(null);
+    const { setFlag, modStats, updateRelationship, setPlayerLocation, advanceTime, language } = useGameStore();
+
+    // Helper to get text based on language
+    const getText = useCallback((text: string | { en: string; zh: string }) => {
+        if (typeof text === 'string') return text;
+        return text[language] || text.en;
+    }, [language]);
+
+    // Continue chat with the active character
+    const continueChat = useCallback(async (characterId: CharacterId) => {
+        setIsLoading(true);
+        try {
+            const gameState = useGameStore.getState();
+
+            // Get AI response with context (no specific input, let AI continue naturally)
+            const response = await AIService.getAgentResponse(characterId, '...', gameState);
+
+            // Update agent state with memory
+            const agentState = gameState.agentStates[characterId] as ExtendedAgentState;
+            const newAgentState = addAgentMemory(
+                agentState,
+                `Player continued conversation`,
+                'dialogue',
+                5 // Small positive valence for continuing
+            );
+
+            // Update relationship status based on affection
+            const relationship = gameState.relationships[characterId];
+            const newStatus = updateRelationshipStatus(relationship.affection, relationship.status);
+
+            // Update store
+            useGameStore.setState({
+                agentStates: {
+                    ...gameState.agentStates,
+                    [characterId]: newAgentState,
+                },
+                relationships: {
+                    ...gameState.relationships,
+                    [characterId]: {
+                        ...relationship,
+                        status: newStatus,
+                    },
+                },
+            });
+
+            // Create new dialogue and choice actions
+            const newDialogue: ScriptAction = {
+                type: 'dialogue',
+                speaker: characterId,
+                text: response,
+                emotion: 'default'
+            };
+
+            const inputAction: ScriptAction = {
+                type: 'input',
+                prompt: { en: 'What would you like to say?', zh: '你想说什么？' }
+            };
+
+            // Append new actions to current script
+            setCurrentScript(prev => {
+                if (!prev) return prev;
+                return {
+                    ...prev,
+                    actions: [...prev.actions, newDialogue, inputAction]
+                };
+            });
+            setCurrentIndex(prev => prev + 1); // Move to new dialogue
+
+        } catch (error) {
+            console.error('[DialogueSystem] Failed to continue chat:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
 
     // Initialize Script
     useEffect(() => {
@@ -34,6 +108,9 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
 
             // 2. Check if it's a character interaction (Dynamic AI)
             if (CHARACTERS[scriptId]) {
+                const charId = scriptId as CharacterId;
+                setActiveCharacterId(charId);
+
                 // Check for "First Meeting" script
                 const metFlag = `met_${scriptId}`;
                 const meetScriptId = `meet_${scriptId}`;
@@ -45,26 +122,24 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                     return;
                 }
 
+                // Already met - start/continue conversation
                 setIsLoading(true);
                 try {
-                    const charId = scriptId as CharacterId;
                     const gameState = useGameStore.getState();
                     const response = await AIService.getAgentResponse(charId, 'Hello', gameState);
 
-                    // Update agent state with memory of this interaction
+                    // Update agent state with memory
                     const agentState = gameState.agentStates[charId] as ExtendedAgentState;
                     const newAgentState = addAgentMemory(
                         agentState,
                         `Player greeted: "Hello"`,
                         'dialogue',
-                        10 // Positive valence for greeting
+                        10
                     );
 
-                    // Update relationship status based on affection
                     const relationship = gameState.relationships[charId];
                     const newStatus = updateRelationshipStatus(relationship.affection, relationship.status);
 
-                    // Update store with new agent state and relationship
                     useGameStore.setState({
                         agentStates: {
                             ...gameState.agentStates,
@@ -79,7 +154,7 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                         },
                     });
 
-                    // Create a dynamic script
+                    // Create initial dialogue with input (not choice)
                     const dynamicScript: Script = {
                         id: `dynamic_${Date.now()}`,
                         actions: [
@@ -90,17 +165,8 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                                 emotion: 'default'
                             },
                             {
-                                type: 'choice',
-                                options: [
-                                    {
-                                        label: { en: 'Chat more', zh: '再聊聊' },
-                                        nextId: charId // Loop back to character ID to trigger new AI response
-                                    },
-                                    {
-                                        label: { en: 'Leave', zh: '离开' },
-                                        nextId: 'end_conversation'
-                                    }
-                                ]
+                                type: 'input',
+                                prompt: { en: 'What would you like to say?', zh: '你想说什么？' }
                             }
                         ]
                     };
@@ -135,10 +201,10 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
             return;
         }
 
-        if (currentAction.type === 'choice') return; // Wait for choice
-        if (currentAction.type === 'input') return; // Wait for player input
+        if (currentAction.type === 'choice') return;
+        if (currentAction.type === 'input') return;
 
-        // Process effects before moving to next
+        // Process effects
         if (currentAction.type === 'effect') {
             const { effect } = currentAction;
             switch (effect.type) {
@@ -152,10 +218,9 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
 
         if (currentAction.type === 'jump') {
             const nextId = currentAction.nextId;
-            // Handle jump to character ID (AI loop)
-            if (CHARACTERS[nextId]) {
-                // Use triggerDialogue to force remount
-                triggerDialogue(nextId);
+            if (CHARACTERS[nextId] && activeCharacterId === nextId) {
+                // Continue chat with same character without remount
+                continueChat(nextId);
                 return;
             }
 
@@ -166,7 +231,6 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
             } else if (nextId === 'end_conversation') {
                 onComplete();
             } else {
-                // Unknown script, end conversation
                 onComplete();
             }
             return;
@@ -175,7 +239,6 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
         // Move to next action
         const nextIndex = currentIndex + 1;
         if (currentScript && nextIndex >= currentScript.actions.length) {
-            // Reached end of script
             onComplete();
         } else {
             setCurrentIndex(nextIndex);
@@ -184,16 +247,8 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
 
     // Auto-advance for non-interactive actions
     useEffect(() => {
-        console.log('[DialogueSystem] Auto-advance check:', {
-            hasAction: !!currentAction,
-            actionType: currentAction?.type,
-            currentIndex,
-            scriptId: currentScript?.id
-        });
-
         if (!currentAction) return;
         if (['effect', 'background', 'jump', 'end'].includes(currentAction.type)) {
-            console.log('[DialogueSystem] Auto-advancing for action type:', currentAction.type);
             handleNext();
         }
     }, [currentIndex, currentAction]);
@@ -207,22 +262,24 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
             return;
         }
 
-        // If nextId is a character, it means we want to loop AI chat
+        // If nextId is the active character, continue chat without remount
+        if (CHARACTERS[nextId] && activeCharacterId === nextId) {
+            continueChat(nextId);
+            return;
+        }
+
+        // If nextId is a different character, need to switch
         if (CHARACTERS[nextId]) {
-            console.log('[DialogueSystem] Triggering AI chat for character:', nextId);
-            triggerDialogue(nextId);
+            // Use store to switch character (will trigger remount)
+            useGameStore.setState({ currentScriptId: nextId });
             return;
         }
 
         const nextScript = SCRIPTS[nextId];
-        console.log('[DialogueSystem] Looking for script:', nextId, 'Found:', !!nextScript);
-
         if (nextScript) {
-            console.log('[DialogueSystem] Loading script:', nextId, 'with', nextScript.actions.length, 'actions');
-            // Update global store to trigger useEffect re-initialization
-            triggerDialogue(nextId);
+            setCurrentScript(nextScript);
+            setCurrentIndex(0);
         } else {
-            // Unknown script, end conversation
             console.warn(`[DialogueSystem] Script not found: ${nextId}`);
             onComplete();
         }
@@ -232,24 +289,24 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
         if (!playerInput.trim()) return;
 
         const input = playerInput.trim();
-        setPlayerInput(''); // Clear input
+        setPlayerInput('');
         setIsLoading(true);
 
         try {
-            // Determine which character is speaking (from previous dialogue or context)
-            // For now, we'll look for the last character dialogue in the script
-            let characterId: CharacterId | null = null;
-
-            // Search backwards for the last character dialogue
-            for (let i = currentIndex - 1; i >= 0; i--) {
-                const action = currentScript?.actions[i];
-                if (action?.type === 'dialogue' && action.speaker !== 'player' && action.speaker !== 'narrator') {
-                    characterId = action.speaker as CharacterId;
-                    break;
+            let targetCharacterId = activeCharacterId;
+            if (!targetCharacterId) {
+                // Fallback: search for last character in script
+                for (let i = currentIndex - 1; i >= 0; i--) {
+                    const action = currentScript?.actions[i];
+                    if (action?.type === 'dialogue' && action.speaker !== 'player' && action.speaker !== 'narrator') {
+                        setActiveCharacterId(action.speaker as CharacterId);
+                        targetCharacterId = action.speaker as CharacterId;
+                        break;
+                    }
                 }
             }
 
-            if (!characterId) {
+            if (!targetCharacterId) {
                 console.error('[DialogueSystem] No character found for AI response');
                 setIsLoading(false);
                 handleNext();
@@ -259,55 +316,57 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
             const gameState = useGameStore.getState();
 
             // Get AI response
-            const response = await AIService.getAgentResponse(characterId, input, gameState);
+            const response = await AIService.getAgentResponse(targetCharacterId, input, gameState);
 
-            // Update agent state with memory of this interaction
-            const agentState = gameState.agentStates[characterId] as ExtendedAgentState;
+            // Update agent memory
+            const agentState = gameState.agentStates[targetCharacterId] as ExtendedAgentState;
             const newAgentState = addAgentMemory(
                 agentState,
                 `Player said: "${input}"`,
                 'dialogue',
-                20 // Positive valence for player input
+                20
             );
 
-            // Update store with new agent state
             useGameStore.setState({
                 agentStates: {
                     ...gameState.agentStates,
-                    [characterId]: newAgentState,
+                    [targetCharacterId]: newAgentState,
                 },
             });
 
-            // Create a dynamic dialogue action for the AI response
+            // Create AI dialogue response
             const aiDialogue: ScriptAction = {
                 type: 'dialogue',
-                speaker: characterId,
+                speaker: targetCharacterId,
                 text: response,
                 emotion: 'default'
             };
 
-            // Insert the AI response and choice (Chat more/Leave) into the script
-            const newActions = [
-                ...currentScript!.actions.slice(0, currentIndex + 1),
-                aiDialogue,
-                {
-                    type: 'choice',
-                    options: [
-                        {
-                            label: { en: 'Chat more', zh: '再聊聊' },
-                            nextId: characterId // Loop back to character ID to trigger new AI response
-                        },
-                        {
-                            label: { en: 'Leave', zh: '离开' },
-                            nextId: 'end_conversation'
-                        }
-                    ]
-                } as ScriptAction,
-                ...currentScript!.actions.slice(currentIndex + 1)
-            ];
+            // Create choice options
+            const choiceAction: ScriptAction = {
+                type: 'choice',
+                options: [
+                    {
+                        label: { en: 'Chat more', zh: '再聊聊' },
+                        nextId: targetCharacterId
+                    },
+                    {
+                        label: { en: 'Leave', zh: '离开' },
+                        nextId: 'end_conversation'
+                    }
+                ]
+            };
 
-            setCurrentScript({ ...currentScript!, actions: newActions });
-            setCurrentIndex(currentIndex + 1); // Move to AI response
+            // Append to script
+            setCurrentScript(prev => {
+                if (!prev) return prev;
+                return {
+                    ...prev,
+                    actions: [...prev.actions, aiDialogue, choiceAction]
+                };
+            });
+            setCurrentIndex(prev => prev + 1);
+
         } catch (error) {
             console.error('[DialogueSystem] Failed to get AI response:', error);
         } finally {
@@ -318,20 +377,15 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
     if (isLoading) {
         return (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm pointer-events-none" data-testid="dialogue-overlay">
-                <div className="text-white animate-pulse">Thinking...</div>
+                <div className="text-white animate-pulse">
+                    {language === 'zh' ? '思考中...' : 'Thinking...'}
+                </div>
             </div>
         );
     }
 
     if (!currentScript || !currentAction) return null;
 
-    // Helper to get text based on language
-    const getText = (text: string | { en: string; zh: string }) => {
-        if (typeof text === 'string') return text;
-        return text[language] || text.en;
-    };
-
-    // Render Logic
     const isDialogue = currentAction.type === 'dialogue';
     const isChoice = currentAction.type === 'choice';
     const isInput = currentAction.type === 'input';
@@ -397,7 +451,7 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                                 type="text"
                                 value={playerInput}
                                 onChange={(e) => setPlayerInput(e.target.value)}
-                                onKeyPress={(e) => {
+                                onKeyDown={(e) => {
                                     if (e.key === 'Enter' && playerInput.trim()) {
                                         handlePlayerInput();
                                     }

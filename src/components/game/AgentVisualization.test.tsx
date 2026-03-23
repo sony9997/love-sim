@@ -254,7 +254,8 @@ describe('AgentVisualization', () => {
             },
             flags: {},
             currentScriptId: null,
-            language: 'en',
+            language: 'en' as const,
+            dialogueKey: 0,
         };
 
         useGameStore.setState(mockState);
@@ -308,7 +309,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -358,7 +359,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'zh' as const,
+            flags: {}, currentScriptId: null, language: 'zh' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -408,7 +409,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -459,7 +460,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -509,7 +510,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -559,7 +560,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -619,7 +620,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -670,7 +671,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -727,7 +728,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);
@@ -789,7 +790,7 @@ describe('AgentVisualization', () => {
                     socialCircle: [],
                 },
             },
-            flags: {}, currentScriptId: null, language: 'en' as const,
+            flags: {}, currentScriptId: null, language: 'en' as const, dialogueKey: 0,
         };
         useGameStore.setState(mockState);
         render(<AgentVisualization />);

@@ -148,17 +148,48 @@ test.describe('Character Dialogue Interaction', () => {
       dialogueOverlay.getByText(/Test response|测试响应|Hello/).first()
     ).toBeVisible({ timeout: 10000 });
 
+    // Click through initial dialogue
     const continuePrompt = page.getByText(/Click to continue|点击继续/);
-    if (await continuePrompt.isVisible({ timeout: 500 }).catch(() => false)) {
+    while (await continuePrompt.isVisible({ timeout: 500 }).catch(() => false)) {
       await continuePrompt.click({ force: true });
+      await page.waitForTimeout(300);
     }
 
-    const chatMoreBtn = dialogueOverlay.getByRole('button', { name: /Chat more|再聊聊/ });
-    const leaveBtn = dialogueOverlay.getByRole('button', { name: /^Leave$|^离开$/ });
+    // New flow: after initial dialogue, an input field appears
+    // Player types something and sends, then AI responds with choice buttons
+    const inputField = dialogueOverlay.getByPlaceholder(/Type your message|输入你想说的话/);
+    const hasInput = await inputField.isVisible({ timeout: 2000 }).catch(() => false);
 
-    const hasChatMore = await chatMoreBtn.isVisible().catch(() => false);
-    const hasLeave = await leaveBtn.isVisible().catch(() => false);
-    expect(hasChatMore || hasLeave).toBe(true);
+    if (hasInput) {
+      // Type a message and send
+      await inputField.fill('Hello!');
+      await dialogueOverlay.getByRole('button', { name: /Send|发送/ }).click();
+
+      // Wait for AI response
+      await expect(dialogueOverlay.getByText(/Test response|测试响应/).first()).toBeVisible({ timeout: 10000 });
+
+      // Click through AI response to get to choice buttons
+      const continueAfterInput = page.getByText(/Click to continue|点击继续/);
+      if (await continueAfterInput.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await continueAfterInput.click({ force: true });
+      }
+
+      // Now check for choice buttons after AI response
+      const chatMoreBtn = dialogueOverlay.getByRole('button', { name: /Chat more|再聊聊/ });
+      const leaveBtn = dialogueOverlay.getByRole('button', { name: /^Leave$|^离开$/ });
+
+      const hasChatMore = await chatMoreBtn.isVisible({ timeout: 5000 }).catch(() => false);
+      const hasLeave = await leaveBtn.isVisible({ timeout: 500 }).catch(() => false);
+      expect(hasChatMore || hasLeave).toBe(true);
+    } else {
+      // Fallback: check if choice buttons are already visible (old flow)
+      const chatMoreBtn = dialogueOverlay.getByRole('button', { name: /Chat more|再聊聊/ });
+      const leaveBtn = dialogueOverlay.getByRole('button', { name: /^Leave$|^离开$/ });
+
+      const hasChatMore = await chatMoreBtn.isVisible().catch(() => false);
+      const hasLeave = await leaveBtn.isVisible().catch(() => false);
+      expect(hasChatMore || hasLeave).toBe(true);
+    }
   });
 
   test('should allow player to input text during dialogue', async ({ page }) => {
