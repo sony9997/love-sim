@@ -1,4 +1,4 @@
-import type { GameState, Time, CharacterId, Relationship } from '@/lib/game-data/types';
+import type { GameState, Time, CharacterId, Relationship, RelationshipStatus } from '@/lib/game-data/types';
 
 export type EventType =
     | 'TIME_ADVANCE'
@@ -17,7 +17,7 @@ export interface AffectionChangePayload {
 
 export interface StatusUpgradePayload {
     agentId: CharacterId;
-    newStatus: string;
+    newStatus: RelationshipStatus;
     reward: string;
 }
 
@@ -154,8 +154,8 @@ export class EventSystem {
         const { agentId, location } = payload;
         const agentState = state.agentStates[agentId];
 
-        // Check for chance encounters
-        if (agentId !== 'player' && location === state.player.location) {
+        // Check for chance encounters (agentId is always a CharacterId, not 'player')
+        if (location === state.player.location) {
             const chance = 0.3 + (state.relationships[agentId].affection / 500);
 
             if (Math.random() < chance) {

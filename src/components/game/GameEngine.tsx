@@ -14,7 +14,7 @@ import { getScheduledLocation } from '@/lib/agent/scheduler';
 export default function GameEngine() {
     const [gamePhase, setGamePhase] = useState<'menu' | 'playing'>('menu');
     // gamePhase remains
-    const { player, time, currentScriptId, setCurrentScriptId, agentStates, relationships } = useGameStore();
+    const { player, time, currentScriptId, dialogueKey, setCurrentScriptId, agentStates, relationships } = useGameStore();
 
     const [hasSaveFile, setHasSaveFile] = useState(false);
 
@@ -121,8 +121,10 @@ export default function GameEngine() {
             <AgentManager />
 
             {/* Overlay DialogueSystem if there is an active script running */}
+            {/* key prop forces remount when dialogueKey changes (even for same scriptId) */}
             {currentScriptId && (
                 <DialogueSystem
+                    key={`${currentScriptId}-${dialogueKey}`}
                     scriptId={currentScriptId}
                     onComplete={handleScriptComplete}
                 />

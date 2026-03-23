@@ -5,9 +5,11 @@ import { createAgentState } from './agent/core';
 interface GameStore extends GameState {
     currentScriptId: string | null;
     language: 'en' | 'zh';
+    dialogueKey: number; // Counter to force DialogueSystem remount
     // Actions
     setLanguage: (lang: 'en' | 'zh') => void;
     setCurrentScriptId: (id: string | null) => void;
+    triggerDialogue: (id: string) => void; // Sets scriptId AND increments key
     setTime: (time: Partial<Time>) => void;
     advanceTime: (hours: number) => void;
     setPlayerLocation: (locationId: string) => void;
@@ -49,6 +51,7 @@ const INITIAL_STATE: GameState = {
     flags: {},
     currentScriptId: null,
     language: 'zh',
+    dialogueKey: 0,
 };
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -56,6 +59,10 @@ export const useGameStore = create<GameStore>((set) => ({
 
     setLanguage: (lang) => set({ language: lang }),
     setCurrentScriptId: (id) => set({ currentScriptId: id }),
+    triggerDialogue: (id) => set((state) => ({
+        currentScriptId: id,
+        dialogueKey: state.dialogueKey + 1
+    })),
 
     setTime: (time) =>
         set((state) => ({ time: { ...state.time, ...time } })),

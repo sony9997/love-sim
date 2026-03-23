@@ -104,6 +104,7 @@ export type GameState = {
     flags: Record<string, boolean>;
     currentScriptId: string | null;
     language: 'en' | 'zh';
+    dialogueKey: number; // Counter to force DialogueSystem remount
     gamePhase?: 'menu' | 'playing';
 };
 

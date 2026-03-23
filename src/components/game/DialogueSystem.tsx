@@ -20,7 +20,7 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
     const [playerInput, setPlayerInput] = useState('');
-    const { setFlag, modStats, updateRelationship, setPlayerLocation, advanceTime, language } = useGameStore();
+    const { setFlag, modStats, updateRelationship, setPlayerLocation, advanceTime, language, triggerDialogue } = useGameStore();
 
     // Initialize Script
     useEffect(() => {
@@ -154,14 +154,8 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
             const nextId = currentAction.nextId;
             // Handle jump to character ID (AI loop)
             if (CHARACTERS[nextId]) {
-                // We need to trigger the useEffect again. 
-                // Since we can't easily force re-mount, we might need to call a prop or reset state.
-                // Actually, changing scriptId in store would trigger re-mount of this component if the parent handles it.
-                // But here we are inside the component.
-                // Let's use a hack: set scriptId in store? No, that causes loop.
-                // Better: call initScript logic again?
-                // Simplest: useGameStore.setState({ currentScriptId: nextId }) will cause this component to unmount and remount with new prop if Parent uses key={scriptId}.
-                useGameStore.setState({ currentScriptId: nextId });
+                // Use triggerDialogue to force remount
+                triggerDialogue(nextId);
                 return;
             }
 
@@ -216,7 +210,7 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
         // If nextId is a character, it means we want to loop AI chat
         if (CHARACTERS[nextId]) {
             console.log('[DialogueSystem] Triggering AI chat for character:', nextId);
-            useGameStore.setState({ currentScriptId: nextId });
+            triggerDialogue(nextId);
             return;
         }
 
@@ -226,7 +220,7 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
         if (nextScript) {
             console.log('[DialogueSystem] Loading script:', nextId, 'with', nextScript.actions.length, 'actions');
             // Update global store to trigger useEffect re-initialization
-            useGameStore.setState({ currentScriptId: nextId });
+            triggerDialogue(nextId);
         } else {
             // Unknown script, end conversation
             console.warn(`[DialogueSystem] Script not found: ${nextId}`);

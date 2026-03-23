@@ -203,7 +203,7 @@ function AgentCard({ charId, relationship, agentState, language }: AgentCardProp
                 <div className="relative">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg">
                         <span className="text-lg font-bold">
-                            {character?.name?.zh?.[0] || character?.name?.[0] || '?'}
+                            {(typeof character?.name === 'object' ? character.name.zh?.[0] : character?.name?.[0]) || '?'}
                         </span>
                     </div>
                     <div
