@@ -29,71 +29,23 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
         return text[language] || text.en;
     }, [language]);
 
-    // Continue chat with the active character
+    // Continue chat with the active character - show input field directly
     const continueChat = useCallback(async (characterId: CharacterId) => {
-        setIsLoading(true);
-        try {
-            const gameState = useGameStore.getState();
+        // Directly show input field for player to type
+        const inputAction: ScriptAction = {
+            type: 'input',
+            prompt: { en: 'What would you like to say?', zh: '你想说什么？' }
+        };
 
-            // Get AI response with context (no specific input, let AI continue naturally)
-            const response = await AIService.getAgentResponse(characterId, '...', gameState);
-
-            // Update agent state with memory
-            const agentState = gameState.agentStates[characterId] as ExtendedAgentState;
-            const newAgentState = addAgentMemory(
-                agentState,
-                `Player continued conversation`,
-                'dialogue',
-                5 // Small positive valence for continuing
-            );
-
-            // Update relationship status based on affection
-            const relationship = gameState.relationships[characterId];
-            const newStatus = updateRelationshipStatus(relationship.affection, relationship.status);
-
-            // Update store
-            useGameStore.setState({
-                agentStates: {
-                    ...gameState.agentStates,
-                    [characterId]: newAgentState,
-                },
-                relationships: {
-                    ...gameState.relationships,
-                    [characterId]: {
-                        ...relationship,
-                        status: newStatus,
-                    },
-                },
-            });
-
-            // Create new dialogue and choice actions
-            const newDialogue: ScriptAction = {
-                type: 'dialogue',
-                speaker: characterId,
-                text: response,
-                emotion: 'default'
+        // Append input action to current script
+        setCurrentScript(prev => {
+            if (!prev) return prev;
+            return {
+                ...prev,
+                actions: [...prev.actions, inputAction]
             };
-
-            const inputAction: ScriptAction = {
-                type: 'input',
-                prompt: { en: 'What would you like to say?', zh: '你想说什么？' }
-            };
-
-            // Append new actions to current script
-            setCurrentScript(prev => {
-                if (!prev) return prev;
-                return {
-                    ...prev,
-                    actions: [...prev.actions, newDialogue, inputAction]
-                };
-            });
-            setCurrentIndex(prev => prev + 1); // Move to new dialogue
-
-        } catch (error) {
-            console.error('[DialogueSystem] Failed to continue chat:', error);
-        } finally {
-            setIsLoading(false);
-        }
+        });
+        setCurrentIndex(prev => prev + 1); // Move to input field
     }, []);
 
     // Initialize Script
