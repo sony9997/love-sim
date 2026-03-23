@@ -294,19 +294,10 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                 emotion: 'default'
             };
 
-            // Create choice options
-            const choiceAction: ScriptAction = {
-                type: 'choice',
-                options: [
-                    {
-                        label: { en: 'Chat more', zh: '再聊聊' },
-                        nextId: targetCharacterId
-                    },
-                    {
-                        label: { en: 'Leave', zh: '离开' },
-                        nextId: 'end_conversation'
-                    }
-                ]
+            // Create input action (no more choice - user can type or leave)
+            const inputAction: ScriptAction = {
+                type: 'input',
+                prompt: { en: 'What would you like to say?', zh: '你想说什么？' }
             };
 
             // Append to script
@@ -314,7 +305,7 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                 if (!prev) return prev;
                 return {
                     ...prev,
-                    actions: [...prev.actions, aiDialogue, choiceAction]
+                    actions: [...prev.actions, aiDialogue, inputAction]
                 };
             });
             setCurrentIndex(prev => prev + 1);
@@ -412,13 +403,21 @@ export default function DialogueSystem({ scriptId, onComplete }: DialogueSystemP
                                 className="w-full rounded-lg border border-white/20 bg-white/10 p-4 text-lg text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
                                 autoFocus
                             />
-                            <button
-                                onClick={handlePlayerInput}
-                                disabled={!playerInput.trim()}
-                                className="w-full rounded-lg bg-blue-600 p-4 text-lg font-medium text-white transition-all hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {language === 'zh' ? '发送' : 'Send'}
-                            </button>
+                            <div className="flex gap-3">
+                                <button
+                                    onClick={handlePlayerInput}
+                                    disabled={!playerInput.trim()}
+                                    className="flex-1 rounded-lg bg-blue-600 p-4 text-lg font-medium text-white transition-all hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {language === 'zh' ? '发送' : 'Send'}
+                                </button>
+                                <button
+                                    onClick={onComplete}
+                                    className="rounded-lg border border-white/20 bg-white/5 px-6 p-4 text-lg font-medium text-white transition-all hover:bg-red-600 hover:border-red-600"
+                                >
+                                    {language === 'zh' ? '离开' : 'Leave'}
+                                </button>
+                            </div>
                         </div>
                     )}
                 </div>
