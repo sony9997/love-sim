@@ -1,19 +1,19 @@
 {
   "name": "love-sim",
-  "version": "0.2.0",
+  "version": "0.8.5",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src e2e",
+    "lint": "eslint src e2e desktop/*.tsx desktop/*.mjs",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "desktop:build": "node desktop/build.mjs",
+    "desktop": "npm run desktop:build && open build/浮光恋曲.app",
+    "desktop:test": "npm run desktop:build && xcrun swiftc desktop/mac/ChatConfig.swift desktop/mac/ChatTransport.swift desktop/mac/ChatVault.swift desktop/mac/ChatSettings.swift desktop/mac/ChatConfigTests.swift -o build/chat-test && build/chat-test && build/浮光恋曲.app/Contents/MacOS/LoveSim --smoke-test"
   },
-  "eslintIgnore": [
-    "create-placeholders.js"
-  ],
   "dependencies": {
     "clsx": "^2.1.1",
     "framer-motion": "^12.23.24",
@@ -41,6 +41,7 @@
     "tailwindcss": "^4",
     "tsx": "^4.20.6",
     "typescript": "^5",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "esbuild": "0.25.12"
   }
 }

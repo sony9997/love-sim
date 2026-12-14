@@ -16,7 +16,7 @@ export const LOCATIONS: Record<string, Location> = {
         id: 'campus_map',
         name: { en: 'Campus Map', zh: '校园地图' },
         description: { en: 'The main campus of Mist City University.', zh: '雾城大学的主校区。' },
-        background: '/assets/backgrounds/campus_map.png',
+        background: '/assets/backgrounds/spring.png',
         interactables: [
             { id: 'loc_dorm', label: { en: 'Dorm', zh: '宿舍' }, action: 'move', target: 'dorm_room' },
             { id: 'loc_library', label: { en: 'Library', zh: '图书馆' }, action: 'move', target: 'library' },

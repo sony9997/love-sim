@@ -1,4 +1,4 @@
-import { CharacterId, GameState, Time, AgentState as BaseAgentState, ExtendedAgentState, PersonalityTrait, AgentMood, AgentGoal, AgentMemory } from '../game-data/types';
+import { CharacterId, GameState, Time, ExtendedAgentState, PersonalityTrait, AgentMood, AgentMemory } from '../game-data/types';
 
 // Export types from this module for convenience
 export type { ExtendedAgentState as AgentState };
@@ -186,13 +186,14 @@ function getMoodModifier(mood: AgentMood): number {
  */
 export function updateAgentMood(
     agentState: ExtendedAgentState,
-    event: { type: string; valence: number; intensity: number; description: string }
+    event: { type: string; valence: number; intensity: number; description: string },
+    time: Time = { day: 1, hour: 12, weekday: 0 },
 ): ExtendedAgentState {
     const baseMood = agentState.mood.base;
     const baseIntensity = agentState.mood.intensity;
 
     // Calculate new intensity
-    let newIntensity = Math.max(0, Math.min(100, baseIntensity + event.intensity));
+    const newIntensity = Math.max(0, Math.min(100, baseIntensity + event.intensity));
 
     // Determine new base mood based on valence and intensity
     // Check more specific conditions first (higher intensity thresholds)
@@ -218,7 +219,7 @@ export function updateAgentMood(
         id: `evt_${Date.now()}`,
         type: 'event',
         content: event.description,
-        timestamp: gameStateTime(agentState),
+        timestamp: time,
         emotionalValence: event.valence,
         strength: newIntensity,
         associatedCharacters: [],
@@ -229,12 +230,4 @@ export function updateAgentMood(
         mood: { base: newBase, intensity: newIntensity, triggers: [...agentState.mood.triggers, event.type] },
         memory: [...agentState.memory, newMemory].slice(-10), // Keep last 10 memories
     };
-}
-
-/**
- * Get current time from agent state for memory timestamp
- */
-function gameStateTime(agentState: ExtendedAgentState): Time {
-    // This is a placeholder - in real implementation, agent state would have access to game time
-    return { day: 1, hour: 12, weekday: 0 };
 }

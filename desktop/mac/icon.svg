@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#fba18f"/><stop offset="1" stop-color="#bd4165"/>
+ </linearGradient>
+ <linearGradient id="glass" x2="0.7" y2="1">
+  <stop stop-color="#847ba8"/><stop offset=".42" stop-color="#45365a"/><stop offset="1" stop-color="#251d39"/>
+ </linearGradient>
+</defs>
+<rect x="78" y="78" width="868" height="868" rx="204" fill="url(#sky)"/>
+<path d="M197 451Q197 380 270 380H347L395 305H617L669 380H755Q827 380 827 451V710Q827 786 755 786H269Q197 786 197 710Z" fill="#812849" opacity=".5"/>
+<path d="M197 417Q197 346 270 346H347L395 271H617L669 346H755Q827 346 827 417V676Q827 752 755 752H269Q197 752 197 676Z" fill="#fff1d7"/>
+<rect x="197" y="452" width="630" height="207" fill="#544061"/>
+<circle cx="512" cy="546" r="196" fill="#fff1d7"/>
+<circle cx="512" cy="546" r="165" fill="url(#glass)"/>
+<path d="M512 656L420 566C349 481 460 414 512 495C564 414 675 481 604 566Z" fill="#ff9c92"/>
+<path d="M427 513Q439 493 460 501" stroke="#ffe6cc" stroke-width="20" stroke-linecap="round" fill="none"/>
+<circle cx="273" cy="401" r="23" fill="#ed7d76"/>
+<path d="M736 161Q748 263 838 275Q748 284 736 381Q723 284 639 275Q723 264 736 161Z" fill="#fff6d9"/>
+</svg>

@@ -84,8 +84,8 @@ describe('Memory System', () => {
         it('should find memory by keyword', () => {
             const agentState = {
                 memory: [
-                    { content: 'Player said hello', emotionalValence: 0 } as any,
-                    { content: 'Player gave a gift', emotionalValence: 50 } as any,
+                    { content: 'Player said hello', emotionalValence: 0 },
+                    { content: 'Player gave a gift', emotionalValence: 50 },
                 ],
             };
 
@@ -99,10 +99,10 @@ describe('Memory System', () => {
         it('should return recent memories', () => {
             const agentState = {
                 memory: [
-                    { content: 'First' } as any,
-                    { content: 'Second' } as any,
-                    { content: 'Third' } as any,
-                    { content: 'Fourth' } as any,
+                    { content: 'First' },
+                    { content: 'Second' },
+                    { content: 'Third' },
+                    { content: 'Fourth' },
                 ],
             };
 

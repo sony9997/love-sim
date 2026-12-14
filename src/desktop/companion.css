@@ -1,0 +1,263 @@
+.fg-root {
+  --ink:#353147; --muted:#786878; --rose:#ae455e; --paper:#fff9f7; --line:#f0dfe0;
+  color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  display:grid; place-items:center; user-select:none; -webkit-user-select:none;
+}
+.fg-root.native { position:fixed; inset:0; overflow:hidden }
+.fg-root.preview { min-height:100dvh; padding:10px; background:radial-gradient(ellipse at 20% 10%,#ffe9d2,transparent 58%),linear-gradient(155deg,#f6d9da,#becfe2 66%,#a8c5c0) }
+.fg-root *, .fg-root { box-sizing:border-box }
+.fg-root :is(p,h2,h3) { margin:0 }
+.fg-root button { cursor:pointer; color:inherit; font:inherit; border:none; background:none; padding:0; display:flex; align-items:center; justify-content:center; gap:6px; transition:background .16s,transform .16s,color .16s }
+.fg-root button:focus-visible { outline:2px solid #246d7c; outline-offset:-3px }
+.fg-root button:active { transform:scale(.97) }
+.fg-card { width:min(388px,100%); height:498px; overflow:hidden; border:1px solid #fff9; border-radius:24px; background:var(--paper); display:flex; flex-direction:column }
+.fg-root.preview .fg-card { width:min(388px,calc(100vw - 20px)); box-shadow:0 25px 60px #52213a36,0 3px 8px #62253f12 }
+.fg-card header,.fg-card footer,.fg-root h2,.fg-place,.fg-bubble,.fg-photo { display:flex; align-items:center }
+.fg-card header { padding:0 9px 0 18px; height:48px; gap:7px; flex:none; cursor:grab }
+.fg-card header>svg:first-child { color:var(--rose) }
+.fg-card header strong { font-size:16px; letter-spacing:2px; margin-right:auto }
+.fg-card header span,.fg-card time { color:var(--muted); font-size:13px; font-weight:550; font-variant-numeric:tabular-nums }
+.fg-card header span { border-right:1px solid #dfccc0; padding-right:10px; margin-right:3px }
+.fg-card .fg-icon { width:34px; height:34px; border-radius:50% }
+.fg-icon svg { width:18px; height:18px }
+.fg-card button:hover,.fg-card button[aria-pressed=true] { background:#fee7de; color:var(--rose) }
+.fg-scene { position:relative; flex:none; height:181px; background:center 55%/cover #edc6ae; overflow:hidden; margin:0 10px; border-radius:16px }
+.fg-scene::before { content:""; position:absolute; inset:0; background:linear-gradient(160deg,#ffdb9b30,transparent 50%),linear-gradient(0deg,#39213c68,transparent 45%) }
+.fg-place { z-index:1; position:absolute; top:11px; left:11px; background:#2f243ac7; color:white; gap:5px; border-radius:18px; padding:5px 10px; font-size:12px }
+.fg-scene i { position:absolute; left:65%; top:-10px; width:10px; height:6px; border-radius:100% 0; background:#fccec9; animation:fg-fall 8s linear infinite }
+.fg-scene i:nth-of-type(2) { left:26%; animation-delay:-5s }
+.fg-scene i:nth-of-type(3) { left:90%; animation-delay:-2s }
+.fg-pair { display:flex; align-items:end; justify-content:center; height:106px; filter:drop-shadow(0 3px 2px #391b3633) }
+.fg-scene .fg-pair { position:absolute; bottom:5px; left:0; right:0; height:127px; gap:11px }
+.fg-chibi { display:block; height:100%; width:auto; overflow:visible }
+.fg-pair.duo .fg-chibi:last-child { animation:fg-enter .32s ease-out both }
+.fg-body { transform-box:fill-box; transform-origin:center bottom; animation:fg-breathe 3s ease-in-out infinite }
+.fg-blink { opacity:0; animation:fg-blink 5s steps(1) infinite }
+.walking .fg-body { animation:fg-step .36s ease-in-out infinite }
+.walking .left-leg,.walking .right-leg { transform-box:fill-box; transform-origin:50% 5%; animation:fg-stride .72s ease-in-out infinite }
+.walking .right-leg { animation-delay:-.36s }
+.fg-content,.fg-journal { flex:1; overflow-y:auto; min-height:0; padding:15px 18px 12px; animation:fg-enter .2s ease-out }
+.fg-root h2 { font-size:16px; font-weight:650; gap:9px; line-height:24px }
+.fg-root h2 small,.fg-card footer small { color:var(--rose); font-size:12px; font-weight:500 }
+.fg-content>h2 small { margin-left:auto; color:var(--muted) }
+.fg-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:11px }
+.fg-card .fg-grid button,.fg-card .fg-choice { border:1px solid var(--line); border-radius:12px; justify-content:flex-start; padding:0 11px; font-weight:500; height:42px; background:#fffefa; box-shadow:0 2px 0 #8f524612 }
+.fg-card .fg-grid button:hover,.fg-card .fg-choice:hover { border-color:#eca596; background:#fff1eb; color:var(--rose) }
+.fg-grid svg,.fg-choice svg { color:var(--rose) }
+.fg-grid small { margin-left:auto; color:var(--muted); font-size:11px }
+.fg-grid button:nth-child(2n) svg { color:#31796f }
+.fg-grid button:nth-child(3n) svg { color:#7c659d }
+.fg-root .fg-meeting h2 button { margin-left:auto; font-size:12px; font-weight:400; color:var(--muted) }
+.fg-content p { font-size:14px; line-height:1.65; margin:7px 0 10px; min-height:46px }
+.fg-card .fg-choice { width:100%; height:37px; justify-content:space-between; margin-top:7px; font-size:13px }
+.fg-content .fg-photo { min-height:20px; color:var(--rose); gap:6px; font-size:13px }
+.fg-card footer { flex:none; border-top:1px solid var(--line); height:60px; padding:0 14px; gap:5px }
+.fg-card .fg-tool { height:35px; padding:0 9px; border-radius:18px; font-size:13px }
+.fg-card .fg-auto,.fg-card .fg-primary { margin-right:auto; height:36px; padding:0 16px; background:#353147; color:white; border-radius:20px; font-size:13px; font-weight:550 }
+.fg-card .fg-primary:hover,.fg-card .fg-auto:hover { background:#514a68; color:white }
+.fg-walk { height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; color:var(--muted) }
+.fg-walk h2 { color:var(--ink); margin-top:10px }
+.fg-walk p { margin:4px 0 10px; min-height:24px }
+.fg-walk button { font-size:13px; color:var(--rose); padding:5px 14px; border-radius:20px }
+.fg-journal { padding-top:7px }
+.fg-journal h2 button:last-child { margin-left:auto }
+.fg-journal h2 .fg-ai-settings { margin-left:auto; font-size:12px; border-radius:14px; padding:3px 10px; color:var(--rose); background:#fce9e6 }
+.fg-journal h2 .fg-ai-settings + button { margin-left:0 }
+.fg-album { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:12px 0 18px }
+.fg-album>div { position:relative; text-align:center; padding:8px 0; border-radius:12px; background:#faede2 }
+.fg-album .fg-portrait { height:94px; margin:0 auto -20px; clip-path:inset(0 0 22% 0) }
+.fg-album .unknown .fg-portrait { filter:saturate(.55); opacity:.78 }
+.fg-album span { font-size:11px; color:var(--rose); margin-left:6px }
+.fg-album small { display:block; color:#755b60; font-size:11px }
+.fg-album span svg { display:inline }
+.fg-journal p { font-size:13px; padding:8px 0; border-bottom:1px dashed #e2cfc5; white-space:pre-wrap }
+.fg-confirm { color:var(--rose); font-size:13px; padding:8px }
+.fg-confirm button { display:inline-flex; padding:4px; text-decoration:underline }
+.fg-root .fg-pet { flex-direction:column; gap:7px; cursor:grab; width:186px; height:150px }
+.fg-bubble { position:relative; border-radius:18px; background:#fffaf2; color:var(--ink); font-size:12px; padding:6px 12px; box-shadow:0 2px 5px #39213c36; gap:5px }
+.fg-bubble svg { color:var(--rose) }
+.fg-bubble::after { content:""; position:absolute; bottom:-4px; left:48%; border-left:5px solid transparent; border-right:5px solid transparent; border-top:5px solid var(--paper) }
+@keyframes fg-enter { from { opacity:0; transform:translateY(5px) } }
+@keyframes fg-fall { to { transform:translate(-55px,210px) rotate(340deg) } }
+@keyframes fg-breathe { 50% { transform:scaleY(.977) } }
+@keyframes fg-blink { 0%,95%,100% { opacity:0 } 92% { opacity:1 } }
+@keyframes fg-step { 50% { transform:translateY(-1px) rotate(1.6deg) } }
+@keyframes fg-stride { 0%,100% { transform:rotate(-9deg) } 25% { transform:translateY(-22px) } 50% { transform:rotate(9deg) } }
+@media (max-width:370px) { .fg-grid small { display:none } .fg-content { padding-inline:12px } }
+@media (prefers-reduced-motion:reduce) { .fg-root * { animation:none!important; transition:none!important } }
+.fg-print { margin:0 2px 16px; padding:8px; background:white; box-shadow:0 2px 8px #532c421c; text-align:center; font-size:13px }
+.fg-print .fg-pair { height:136px; background:center/cover; overflow:hidden }
+.fg-print .fg-portrait { height:122%; margin-bottom:-12% }
+.fg-print figcaption { padding-top:8px; letter-spacing:.06em }
+
+.fg-card footer { padding-inline:10px; gap:2px }
+.fg-card .fg-tool { position:relative; padding:0 8px; gap:4px }
+.fg-card .fg-auto { padding-inline:13px }
+.fg-card footer i,.fg-contact i { display:block; width:7px; height:7px; background:#ce4254; border-radius:50% }
+.fg-card footer i { position:absolute; top:4px; right:2px }
+.fg-time { position:absolute; right:11px; top:11px; display:flex; gap:4px; z-index:1 }
+.fg-time button { padding:5px 8px; border-radius:18px; font-size:12px; background:#322339bf; color:white; gap:3px }
+.fg-scene.slot-2::before { background:linear-gradient(150deg,#f8893161,#ffbe9f29 50%,#59234557) }
+.fg-scene.slot-3::before { background:linear-gradient(155deg,#101044b0,#39376294 65%,#231c49c7) }
+.fg-scene.slot-3 i { width:4px; height:4px; background:#ffebae; border-radius:50%; box-shadow:0 0 10px 4px #ffe0a6ab }
+.fg-card .fg-reply { display:flex; align-items:center; padding-right:6px }
+.fg-card .fg-reply button+button { color:var(--rose) }
+.fg-phone h2 { margin-bottom:8px }
+.fg-root .fg-contact { width:100%; justify-content:start; gap:12px; text-align:left; border-bottom:1px solid var(--line); padding:7px 5px }
+.fg-contact span:not(.fg-portrait) { flex:1; min-width:0; font-size:13px }
+.fg-contact small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--muted); font-size:12px; margin-top:3px }
+.fg-contact .fg-portrait { height:74px; margin-bottom:-30px; clip-path:inset(0 0 41% 0 round 12px) }
+.fg-empty { padding:65px 0; color:var(--muted); text-align:center }
+.fg-empty svg { margin:auto }
+.fg-chat { display:flex; flex:1; flex-direction:column; min-height:0; padding:0 14px }
+.fg-chat h2 .fg-portrait { height:72px; margin-bottom:-30px; clip-path:inset(0 0 42% 0 round 12px) }
+.fg-chat h2 small { margin-left:auto }
+.fg-meters { margin-top:8px; border-top:1px solid var(--line); padding:10px 4px; font-size:12px; color:#6d5b66 }
+.fg-meters span { float:right; color:var(--rose) }
+.fg-messages { padding:8px; flex:1; overflow:auto; background:#f6eee7; border-radius:14px; display:flex; flex-direction:column; gap:9px; user-select:text; -webkit-user-select:text }
+.fg-messages small { text-align:center; font-size:11px; color:var(--muted) }
+.fg-messages [aria-busy="true"]::after { content:""; display:inline-block; height:1em; width:2px; margin-left:3px; vertical-align:-.12em; background:var(--rose) }
+.fg-messages .fg-typing { align-self:start; padding:4px 10px; border-radius:4px 12px 12px; background:#fffc }
+@media (prefers-reduced-motion:no-preference) {
+  .fg-typing { animation:fg-typing 1.15s ease-in-out infinite alternate }
+  @keyframes fg-typing { to { opacity:.68 } }
+}
+.fg-messages p { max-width:82%; align-self:start; border-radius:4px 14px 14px; background:white; padding:8px 12px; overflow-wrap:anywhere; white-space:pre-wrap }
+.fg-messages .me { align-self:end; color:white; background:#474260; border-radius:14px 4px 14px 14px }
+.fg-chat form { display:flex; gap:6px; margin:9px 0 12px }
+.fg-chat input { flex:1; min-width:0; background:white; color:var(--ink); outline-color:var(--rose); font:inherit; border:1px solid var(--line); padding:9px 12px; border-radius:14px; -webkit-user-select:text; user-select:text }
+.fg-chat form button { width:40px; background:var(--ink); color:white; border-radius:50% }
+.fg-chat button:disabled { cursor:default; opacity:.4 }
+.fg-chat .fg-invite { margin-top:7px; font-size:13px; color:var(--rose); padding:4px; border-radius:14px }
+.fg-root .fg-passer { position:fixed; left:6vw; bottom:4vh; flex-direction:column; color:#42374c; font-size:12px; animation:fg-wander 11s ease-in-out alternate infinite }
+.fg-passer .fg-chibi { height:94px }
+.fg-root .fg-passer:nth-child(2) { left:auto; right:25vw; animation-delay:-7s }
+@keyframes fg-wander { 0%,20% { transform:none } 70%,100% { transform:translateX(18vw) } }
+.fg-root .fg-passer:is(:hover,:focus) { animation-play-state:paused }
+@media(max-width:360px) { .fg-card .fg-tool { padding-inline:5px } .fg-card .fg-auto { padding-inline:10px } .fg-tool svg { display:none } }
+@media(prefers-reduced-motion:reduce) { .fg-root .fg-passer { animation:none } }
+
+
+.fg-finale { position:absolute; right:9px; top:10px; background:#fff7ea; color:var(--rose); border-radius:20px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:5px; padding:5px 12px }
+.fg-scene.romance::before,.fg-scene.friendship::before { background:radial-gradient(ellipse at 50% 45%,#fff4cc88,transparent 60%),linear-gradient(120deg,#fbba7755,#f688ad88); box-shadow:inset 0 0 30px #fff2cf }
+.fg-scene.romance .fg-pair.duo { gap:0 }
+.fg-finale svg { animation:fg-breathe 1.1s ease-in-out infinite }
+.fg-root .fg-meeting h2 small { font-size:11px }
+.fg-meeting h2 { gap:5px }
+.fg-root .fg-meeting h2 button { white-space:nowrap }
+.fg-card .fg-choice { text-align:left }
+@media(max-width:360px) { .fg-root .fg-meeting h2 small { max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } }
+
+.fg-settings { margin:8px 0; display:flex; gap:8px }
+.fg-settings button { border-radius:12px; background:#f5ece3; padding:8px 2px; flex:1; font-size:12px }
+.fg-settings button:disabled { opacity:.55; cursor:default }
+.fg-rain { position:absolute; inset:-40px; background-color:#323f6944; pointer-events:none; background-image:repeating-linear-gradient(106deg,transparent 0 21px,#e2f5ff90 22px,transparent 23px 56px); mask-image:repeating-linear-gradient(180deg,transparent 0 14px,#000 18px 25px,transparent 28px 40px); animation:fg-shower .62s linear infinite }
+@keyframes fg-shower { to { transform:translateY(40px) } }
+
+/* Illustrated story panels */
+.fg-select { background:radial-gradient(circle at top right,#fce0df,transparent 55%),linear-gradient(145deg,#fff9f0,#f7f4ff) }
+.fg-select h2 { margin-top:11px; justify-content:center; font-family:"Songti SC",serif; font-size:22px; letter-spacing:1px }
+.fg-select p { text-align:center; font-size:12px; color:var(--muted); letter-spacing:1px; margin-top:9px }
+.fg-profiles { display:grid; grid-template-columns:1fr 1fr; margin:18px 18px 6px; gap:12px }
+.fg-profiles button { display:flex; flex-direction:column; gap:2px; border-radius:65px 65px 16px 16px; background:#fffdfc; padding:4px 4px 14px; box-shadow:0 5px 18px #76495c1f; overflow:hidden }
+.fg-profiles button:hover { background:white; box-shadow:0 4px 22px #b8527040; transform:translateY(-3px) }
+.fg-profiles .male { --accent:#396e7b }
+.fg-profiles .female { --accent:#ae455e }
+.fg-profiles b { font-size:16px; letter-spacing:1px; margin-top:8px }
+.fg-profiles small { color:var(--muted); font-size:12px }
+.fg-profiles em { display:flex; align-items:center; gap:6px; font-size:13px; font-style:normal; color:white; border-radius:24px; padding:7px 14px; background:var(--accent); margin-top:10px }
+.fg-cover { display:flex; justify-content:center; width:100%; height:202px; overflow:hidden; border-radius:62px 62px 10px 10px; background:center/cover; isolation:isolate; position:relative }
+.fg-cover::before { content:""; position:absolute; inset:0; background:linear-gradient(transparent,#ffe1e687); backdrop-filter:blur(2px); z-index:-1 }
+.fg-cover .fg-portrait { height:136% }
+.female .fg-cover .fg-portrait { margin-top:-11px }
+.fg-scene .fg-pair:has(.fg-portrait) { height:100%; bottom:0; gap:3px; align-items:flex-start }
+.fg-scene .fg-portrait { height:141%; filter:drop-shadow(2px 0 4px #55395433) }
+.fg-scene .fg-portrait[data-character="林夏"] { margin-top:-9px }
+.fg-scene .duo .fg-portrait:first-child { height:132%; margin-top:9px }
+.fg-scene .duo .fg-portrait[data-character="林夏"] { margin-top:1px }
+.fg-scene .duo:has(:nth-child(3)) .fg-portrait { height:114%; margin-top:8px }
+.fg-scene .duo:has(:nth-child(3)) .fg-portrait:nth-child(2) { height:131%; margin-top:0; z-index:1 }
+.fg-scene .duo .fg-portrait:nth-child(2) { animation:fg-enter .26s ease-out }
+.fg-scene .duo:has(:nth-child(3)) { gap:0 }
+.fg-card header strong,.fg-meeting h2 { font-family:"Songti SC","Hiragino Mincho ProN",serif; font-weight:700 }
+.fg-meeting h2 small,.fg-meeting h2 button { font-family:-apple-system,"PingFang SC",sans-serif }
+@media(max-width:370px) {
+  .fg-profiles { margin-inline:9px; gap:7px }
+  .fg-scene .duo:has(:nth-child(3)) .fg-portrait { margin-inline:-8px }
+  .fg-select h2 { font-size:19px }
+}
+
+.fg-point { position:absolute; left:9px; bottom:9px; display:grid; gap:5px }
+.fg-point button { background:#34243bcf; color:white; border-radius:18px; font-size:12px; padding:5px 9px }
+.fg-root .fg-social { display:flex; align-items:center; gap:6px; margin-top:7px }
+.fg-social button { flex:1; font-size:12px; background:#f6e6df; color:#8c3648; padding:6px 2px; border-radius:12px }
+.fg-gifts button { background:#e5efed; color:#29635e }
+.fg-chat .fg-messages { min-height:66px }
+.fg-ending-art { aspect-ratio:2; background-size:201% 201%; width:100% }
+.fg-scene .fg-ending-art { height:100%; position:relative; animation:fg-enter .45s ease-out }
+.fg-scene:has(.fg-ending-art) .fg-place { display:none }
+.fg-root .fg-chat .fg-social button:disabled { opacity:.8; color:#785061 }
+.fg-root.preview.compact { overflow:hidden; position:fixed; inset:0; cursor:crosshair }
+.fg-root.preview .fg-pet { margin:-75px 0 0 -93px; transition-property:top,left; transition-timing-function:ease-in-out }
+.fg-root .fg-tips { position:fixed; bottom:20px; color:#51485d; background:#fffcf2db; border-radius:25px; padding:6px 18px; font-size:12px; pointer-events:none }
+.fg-root.aiming { outline:3px solid #b2435899; outline-offset:-3px }
+.fg-root .fg-pet { overflow:visible }
+.fg-pet .fg-pair { position:relative; width:180px }
+.fg-pet .fg-bubble { white-space:nowrap; max-width:184px; overflow:hidden; text-overflow:ellipsis }
+.fg-pair .fg-chibi.second { animation-delay:-.18s }
+.fg-pair .fg-chibi.second .fg-body { animation-delay:-.12s }
+.fg-pair .fg-chibi.second .fg-blink { animation-delay:-2.4s }
+.fg-pet .pose-hold .fg-chibi { margin-inline:-4px }
+.fg-pet .pose-hug .fg-chibi { margin-inline:-12px; animation:fg-lean 3s ease-in-out infinite; transform-origin:50% 88% }
+.fg-pet .pose-hug .second { animation-name:fg-lean-back }
+.fg-pet .pose-hug::after,.pose-blush::after { content:"♥"; position:absolute; top:0; color:#ec4b75; font-size:22px; text-shadow:0 1px 2px white; animation:fg-love 1.9s infinite }
+.fg-pair.shelter { align-items:flex-end; position:relative }
+.fg-pair.shelter .fg-chibi { height:80% }
+.fg-scene .fg-pair.shelter { position:absolute }
+.fg-umbrella { position:absolute; top:0; height:90%; overflow:visible }
+.fg-pet .shelter .fg-chibi { position:relative }
+ .fg-pet .shelter:not(.duo) .fg-chibi { margin-left:10px }
+.fg-pet .shelter.duo .fg-chibi { height:74% }
+.fg-chibi { filter:drop-shadow(0 1px 1px #fff8) }
+.fg-chibi .fg-wave { transform-origin:35px 77px; animation:fg-wave 1.3s ease-in-out infinite }
+.fg-chibi .fg-swing { transform-box:fill-box; transform-origin:85% 0; animation:fg-swing .72s ease-in-out infinite }
+.fg-chibi .swing-1 { transform-origin:15% 0; animation-delay:-.36s }
+.fg-chibi:is([data-activity="sleep"],[data-activity="sit"],[data-activity="read"]) .fg-body { animation:fg-rest 4s ease-in-out infinite }
+.fg-chibi[data-activity="sleep"] .fg-head { transform-origin:50px 74px; transform:rotate(-12deg) }
+.fg-chibi[data-activity="blush"] .fg-head { transform-origin:50px 72px; animation:fg-nod .7s ease-in-out infinite }
+.fg-chibi[data-activity="read"] .fg-head, .fg-chibi[data-activity="phone"] .fg-head { transform-origin:50px 72px; transform:rotate(5deg) }
+.fg-chibi .prop-coffee,.fg-chibi .prop-phone,.fg-chibi .prop-shoot { animation:fg-lift 4s ease-in-out infinite }
+.fg-chibi .prop-shoot { animation-name:fg-camera }
+.fg-chibi .steam { animation:fg-steam 2s infinite }
+.fg-chibi .flash { animation:fg-flash 4s infinite }
+@keyframes fg-steam { to { opacity:0; transform:translateY(-10px) } }
+@keyframes fg-flash { 0%,49%,57%,100% { opacity:0 } 51% { opacity:1 } }
+@keyframes fg-camera { 0%,20%,90%,100% { transform:translateY(5px) } 40%,60% { transform:translateY(-22px) } }
+@keyframes fg-rest { 50% { transform:translateY(1px) } }
+@keyframes fg-lift { 35%,55% { transform:translateY(-12px) } }
+@keyframes fg-wave { 0%,100% { transform:rotate(94deg) } 50% { transform:rotate(125deg) } }
+@keyframes fg-swing { 0%,100% { transform:rotate(7deg) } 50% { transform:rotate(-7deg) } }
+@keyframes fg-lean { 0%,100% { transform:rotate(1deg) } 50% { transform:rotate(5deg) } }
+@keyframes fg-lean-back { 0%,100% { transform:rotate(-1deg) } 50% { transform:rotate(-5deg) } }
+@keyframes fg-love { 0% { opacity:0; transform:translateY(14px) } 40% { opacity:1 } 100% { opacity:0; transform:translateY(-13px) } }
+@keyframes fg-nod { 50% { transform:rotate(6deg) translateY(3px) } }
+@media (prefers-reduced-motion:reduce) { .fg-chibi .flash { opacity:0 } }
+.fg-root .fg-passer.chatting { left:calc(50% - 99px); right:auto; bottom:60px; animation:none; width:95px; font-size:11px }
+.fg-root .fg-passer.chatting:nth-child(2) { left:calc(50% + 4px) }
+
+/* Letters and keepsakes after the confession */
+.fg-card .fg-rsvp,.fg-tag { margin-left:auto; padding:2px 9px; font-size:12px; color:#973452; background:#fde8e6; border-radius:18px; font-weight:550 }
+.fg-contact .fg-tag { margin-left:8px; font-style:normal; font-size:11px }
+.fg-tryst { display:flex; flex:none; margin-top:7px; align-items:center; gap:6px }
+.fg-tryst button:first-child { flex:1; color:#fff; background:#a84461; border-radius:12px; height:32px; font-size:13px }
+.fg-tryst button:first-child:hover { background:#8b3350; color:white }
+.fg-tryst button:nth-child(2) { color:#795965; padding:5px 10px; font-size:12px; border-radius:12px }
+.fg-love { margin:12px 0; border:1px solid #f3d6d1; border-radius:15px; background:linear-gradient(110deg,#ffece7,#fff5ed) }
+.fg-love button { width:100%; border-radius:14px; padding:12px; color:#9a3d5a; text-align:left; gap:10px }
+.fg-love button span { flex:1 }
+.fg-love small { display:block; margin-top:3px; font-size:11px; color:#795965 }
+.fg-love details { margin:0 12px; padding:9px 0; border-top:1px dashed #e5c5be; font-size:12px }
+.fg-love .fg-souvenir { margin:10px 0 4px; background:center 45%/cover; height:118px; border:4px solid white; overflow:hidden; filter:none; box-shadow:0 2px 5px #6336441c }
+.fg-souvenir .fg-portrait { height:166%; margin-bottom:-62px }
+.fg-love summary { color:#833a52; font-weight:550; cursor:pointer }
+.fg-love details p { border:0; padding:6px 0 0; line-height:1.55 }

@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "create-placeholders.js",
     "next-env.d.ts",
   ]),
 ]);

@@ -1,4 +1,4 @@
-import { CharacterId, Relationship, RelationshipStatus, GameState, ExtendedAgentState } from '../game-data/types';
+import { CharacterId, RelationshipStatus, GameState, ExtendedAgentState } from '../game-data/types';
 
 // Status progression thresholds (affection points)
 const STATUS_THRESHOLDS: Record<RelationshipStatus, number> = {

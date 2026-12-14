@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { getScheduledLocation, CHARACTER_SCHEDULES } from './scheduler';
-import type { CharacterId } from './scheduler';
 
 describe('Scheduler', () => {
     describe('getScheduledLocation', () => {

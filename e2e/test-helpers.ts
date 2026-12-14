@@ -59,13 +59,13 @@ export interface MoodState {
 export interface AgentState {
   mood: MoodState | string;
   currentGoal: string | null;
-  memory: any[];
+  memory: unknown[];
   currentLocation?: string;
   currentActivity?: string;
   personality?: string[];
   coreValues?: string[];
-  goalsQueue?: any[];
-  recentInteractions?: any[];
+  goalsQueue?: unknown[];
+  recentInteractions?: unknown[];
   perceivedAffection?: Record<string, number>;
   socialCircle?: string[];
 }
@@ -355,32 +355,11 @@ export async function advanceAllDialogues(page: Page): Promise<void> {
  * Complete the prologue by clicking through to dorm choice
  */
 export async function completePrologue(page: Page): Promise<void> {
-  const dialogueOverlay = page.getByTestId('dialogue-overlay');
-  await expect(dialogueOverlay).toBeVisible({ timeout: 10000 });
-
-  for (let i = 0; i < 20; i++) {
-    const dormChoice = page.getByRole('button', {
-      name: /Go straight to the Dorm|直接去宿舍/,
-    });
-    if (await dormChoice.isVisible({ timeout: 500 }).catch(() => false)) {
-      await dormChoice.click();
-
-      // Advance remaining dialogues
-      for (let j = 0; j < 10; j++) {
-        const continuePrompt = page.getByText(/Click to continue|点击继续/);
-        if (await continuePrompt.isVisible({ timeout: 500 }).catch(() => false)) {
-          await continuePrompt.click({ force: true });
-        } else {
-          break;
-        }
-      }
-      break;
-    }
-
-    const continuePrompt = page.getByText(/Click to continue|点击继续/);
-    if (await continuePrompt.isVisible({ timeout: 500 }).catch(() => false)) {
-      await continuePrompt.click({ force: true });
-    }
-  }
+  const overlay = page.getByTestId('dialogue-overlay');
+  const next = overlay.getByText(/Click to continue|点击继续/);
+  // Wait through the background and state changes between the scripted lines.
+  for (let i = 0; i < 5; i++) await next.click();
+  await overlay.getByRole('button', { name: /Go straight to the Dorm|直接去宿舍/ }).click();
+  for (let i = 0; i < 3; i++) await next.click();
+  await expect(overlay).toBeHidden();
 }
-

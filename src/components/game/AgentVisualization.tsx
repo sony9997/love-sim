@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '@/lib/store';
 import { getTranslation } from '@/lib/i18n';
-import { CHARACTERS } from '@/lib/game-data/characters';
-import { CharacterId, RelationshipStatus } from '@/lib/game-data/types';
+import { nameFor } from '@/lib/game-data/cast';
+import { CharacterId, RelationshipStatus, ExtendedAgentState } from '@/lib/game-data/types';
 import { cn } from '@/lib/utils';
 
 // Mood colors
@@ -84,7 +84,7 @@ interface AgentVisualizationProps {
 
 export function AgentVisualization({ className }: AgentVisualizationProps) {
     const [isVisible, setIsVisible] = useState(false);
-    const { player, relationships, agentStates, language } = useGameStore();
+    const { relationships, agentStates, language } = useGameStore();
     const t = (key: string) => getTranslation(language, key);
 
     const agentIds: CharacterId[] = ['su_qingqian', 'chen_siyao', 'ling_ruoyu', 'lu_jiaxin'];
@@ -155,7 +155,7 @@ export function AgentVisualization({ className }: AgentVisualizationProps) {
                                     key={charId}
                                     charId={charId}
                                     relationship={relationships[charId]}
-                                    agentState={agentStates[charId] as any}
+                                    agentState={agentStates[charId] as ExtendedAgentState}
                                     language={language}
                                 />
                             ))}
@@ -170,12 +170,13 @@ export function AgentVisualization({ className }: AgentVisualizationProps) {
 interface AgentCardProps {
     charId: CharacterId;
     relationship: { affection: number; status: RelationshipStatus; eventsSeen: string[] };
-    agentState: any;
+    agentState: ExtendedAgentState;
     language: 'en' | 'zh';
 }
 
 function AgentCard({ charId, relationship, agentState, language }: AgentCardProps) {
-    const character = CHARACTERS[charId];
+    const gender = useGameStore(state => state.player?.gender);
+    const character = { name: nameFor(charId, gender) };
     const t = (key: string) => getTranslation(language, key);
 
     const moodColor = MOOD_COLORS[agentState?.mood?.base] || MOOD_COLORS['neutral'];
@@ -188,6 +189,7 @@ function AgentCard({ charId, relationship, agentState, language }: AgentCardProp
 
     // Get location name
     const locationName = getLocationName(agentState?.currentLocation || 'dorm_room', language);
+
     const activity = agentState?.currentActivity || t('agentVisualization.activity');
 
     // Get goal description
@@ -218,7 +220,7 @@ function AgentCard({ charId, relationship, agentState, language }: AgentCardProp
                         {typeof character?.name === 'string' ? character.name : character?.name?.[language] || character?.name?.en}
                     </h3>
                     <div className="flex items-center space-x-2 text-sm text-gray-400">
-                        <span>{getLocationName(agentState?.currentLocation || 'dorm_room', language)}</span>
+                        <span>{locationName}</span>
                         <span className="h-1 w-1 rounded-full bg-white/20" />
                         <span>{activity}</span>
                     </div>
@@ -276,7 +278,7 @@ function AgentCard({ charId, relationship, agentState, language }: AgentCardProp
                         {t('agentVisualization.memories')}
                     </span>
                     <div className="space-y-2">
-                        {memories.map((mem: any, idx: number) => (
+                        {memories.map((mem, idx) => (
                             <div key={idx} className="text-xs text-gray-400">
                                 <span className="mr-1.5 text-blue-400">
                                     {mem.type === 'dialogue' ? '💬' : mem.type === 'event' ? '✨' : '👁️'}

@@ -105,6 +105,26 @@ test.describe('Character Dialogue Interaction', () => {
     await enableTestMode(page);
   });
 
+  test('replies in character offline without sending a dialogue request', async ({ page }) => {
+    await clearGameState(page);
+    let requests = 0;
+    await page.route('**/api/dialogue', route => {
+      requests++;
+      return route.abort();
+    });
+    await loadGameState(page, createGameState({
+      location: LOCATIONS.LIBRARY, hour: 14, agentStatesFull: true,
+      flags: { met_su_qingqian: true, prologue_completed: true },
+    }));
+    await page.getByRole('button', { name: /Look for Su Qingqian|找苏清浅/ }).click();
+    const overlay = page.getByTestId('dialogue-overlay');
+    await overlay.getByText(/Click to continue|点击继续/).click();
+    await overlay.getByRole('textbox').fill('好累');
+    await overlay.getByRole('button', { name: /Send|发送/ }).click();
+    await expect(overlay.getByText(/Take your time|慢慢讲/)).toBeVisible();
+    expect(requests).toBe(0);
+  });
+
   test('should navigate to library and find Su Qingqian', async ({ page }) => {
     await loadGameState(
       page,
@@ -144,52 +164,17 @@ test.describe('Character Dialogue Interaction', () => {
 
     const dialogueOverlay = page.getByTestId('dialogue-overlay');
     await expect(dialogueOverlay).toBeVisible({ timeout: 15000 });
-    await expect(
-      dialogueOverlay.getByText(/Test response|测试响应|Hello/).first()
-    ).toBeVisible({ timeout: 10000 });
-
-    // Click through initial dialogue
-    const continuePrompt = page.getByText(/Click to continue|点击继续/);
-    while (await continuePrompt.isVisible({ timeout: 500 }).catch(() => false)) {
-      await continuePrompt.click({ force: true });
-      await page.waitForTimeout(300);
-    }
-
-    // New flow: after initial dialogue, an input field appears
-    // Player types something and sends, then AI responds with choice buttons
-    const inputField = dialogueOverlay.getByPlaceholder(/Type your message|输入你想说的话/);
-    const hasInput = await inputField.isVisible({ timeout: 2000 }).catch(() => false);
-
-    if (hasInput) {
-      // Type a message and send
-      await inputField.fill('Hello!');
+    await expect(dialogueOverlay.getByText(/Good to see you again|又见面了/)).toBeVisible();
+    await dialogueOverlay.getByText(/Click to continue|点击继续/).click();
+    const input = dialogueOverlay.getByRole('textbox');
+    for (const message of ['Hello!', 'Shall we study together?']) {
+      await input.fill(message);
       await dialogueOverlay.getByRole('button', { name: /Send|发送/ }).click();
-
-      // Wait for AI response
-      await expect(dialogueOverlay.getByText(/Test response|测试响应/).first()).toBeVisible({ timeout: 10000 });
-
-      // Click through AI response to get to choice buttons
-      const continueAfterInput = page.getByText(/Click to continue|点击继续/);
-      if (await continueAfterInput.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await continueAfterInput.click({ force: true });
-      }
-
-      // Now check for choice buttons after AI response
-      const chatMoreBtn = dialogueOverlay.getByRole('button', { name: /Chat more|再聊聊/ });
-      const leaveBtn = dialogueOverlay.getByRole('button', { name: /^Leave$|^离开$/ });
-
-      const hasChatMore = await chatMoreBtn.isVisible({ timeout: 5000 }).catch(() => false);
-      const hasLeave = await leaveBtn.isVisible({ timeout: 500 }).catch(() => false);
-      expect(hasChatMore || hasLeave).toBe(true);
-    } else {
-      // Fallback: check if choice buttons are already visible (old flow)
-      const chatMoreBtn = dialogueOverlay.getByRole('button', { name: /Chat more|再聊聊/ });
-      const leaveBtn = dialogueOverlay.getByRole('button', { name: /^Leave$|^离开$/ });
-
-      const hasChatMore = await chatMoreBtn.isVisible().catch(() => false);
-      const hasLeave = await leaveBtn.isVisible().catch(() => false);
-      expect(hasChatMore || hasLeave).toBe(true);
+      await expect(dialogueOverlay.getByText(/Test response|测试响应/)).toContainText(message);
+      await dialogueOverlay.getByText(/Click to continue|点击继续/).click();
     }
+    await dialogueOverlay.getByRole('button', { name: /^Leave$|^离开$/ }).click();
+    await expect(dialogueOverlay).toBeHidden();
   });
 
   test('should allow player to input text during dialogue', async ({ page }) => {
@@ -237,7 +222,7 @@ test.describe('Character Dialogue Interaction', () => {
     const dialogueOverlay = page.getByTestId('dialogue-overlay');
     await expect(dialogueOverlay).toBeVisible({ timeout: 15000 });
 
-    // Wait for AI response
+    // Advance the opening line
     const continuePrompt = page.getByText(/Click to continue|点击继续/);
     if (await continuePrompt.isVisible({ timeout: 500 }).catch(() => false)) {
       await continuePrompt.click({ force: true });
@@ -485,4 +470,25 @@ test.describe('Map Navigation and Exploration', () => {
     const parent = talkButton.locator('..');
     await expect(parent.getByText('TALK')).toBeVisible();
   });
+});
+
+test('female web game has a separate save, cast and dialogue', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:/林夏 · 女生/}).click();
+  await page.getByRole('button', {name:'开始游戏'}).click();
+  await completePrologue(page);
+  await expect(page.getByRole('heading', {level:1})).toHaveText(/宿舍/);
+  const female = await page.evaluate(() => JSON.parse(localStorage.getItem('love-sim-save-female')!));
+  expect(female.player.gender).toBe('female');
+  expect(await getGameState(page)).toBeNull();
+  await page.reload();
+  await expect(page.getByRole('button', {name:/林夏 · 女生/})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button', { name: '继续' }).click();
+  await page.getByRole('button', { name: /离开/ }).first().click();
+  await page.getByRole('button', { name: /图书馆/ }).click();
+  await page.getByRole('button', { name: /找沈砚初/ }).click();
+  const overlay = page.getByTestId('dialogue-overlay');
+  await overlay.getByText(/点击继续/).click();
+  await expect(overlay.getByText("沈砚初")).toBeVisible();
+  await expect(overlay.getByText(/借阅卡掉了/)).toBeVisible();
 });

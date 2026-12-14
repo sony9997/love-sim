@@ -1,13 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { EventSystem, EventType } from './event-system';
-
-// Mock type for testing
-type MockEventType = 'TEST_EVENT' | EventType;
+import { EventSystem, EventType, type GameEvent } from './event-system';
+import { useGameStore } from './store';
 
 describe('Event System', () => {
     it('should handle event subscription and emission', () => {
         const system = new EventSystem();
-        let receivedEvent: any = null;
+        let receivedEvent: GameEvent | null = null;
 
         system.subscribe('AFFECTION_CHANGE' as EventType, (event) => {
             receivedEvent = event;
@@ -21,13 +19,13 @@ describe('Event System', () => {
         });
 
         expect(receivedEvent).toBeDefined();
-        expect(receivedEvent.payload.test).toBe(true);
+        expect(receivedEvent).toMatchObject({ payload: { test: true } });
     });
 
     it('should handle multiple subscribers for same event type', () => {
         const system = new EventSystem();
-        const events1: any[] = [];
-        const events2: any[] = [];
+        const events1: GameEvent[] = [];
+        const events2: GameEvent[] = [];
 
         system.subscribe('AFFECTION_CHANGE' as EventType, (event) => events1.push(event));
         system.subscribe('AFFECTION_CHANGE' as EventType, (event) => events2.push(event));
@@ -63,19 +61,9 @@ describe('Event System', () => {
         expect(received).toBe(false);
     });
 
-    it('should process queue and handle AFFECTION_CHANGE', () => {
+    it('should process queue and handle AFFECTION_CHANGE', async () => {
         const system = new EventSystem();
-        const initialState = {
-            relationships: {
-                su_qingqian: { affection: 50, status: 'acquaintance', eventsSeen: [], lockedFeatures: [] },
-            },
-            player: { location: '', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, name: '' },
-            time: { day: 1, hour: 12, weekday: 0 },
-            flags: {},
-            currentScriptId: null,
-            language: 'zh',
-        };
-
+        const initialState = useGameStore.getInitialState();
         system.emit({
             type: 'AFFECTION_CHANGE',
             payload: { agentId: 'su_qingqian', change: 20 },
@@ -83,8 +71,8 @@ describe('Event System', () => {
             id: 'affection_1',
         });
 
-        // Note: processQueue is async, so we just test the queue is populated
-        // The actual processing would be done in a real implementation
-        expect(system['eventQueue'].length).toBe(1);
+        const state = await system.processQueue(initialState);
+        expect(state.relationships.su_qingqian.affection).toBe(20);
+        expect(initialState.relationships.su_qingqian.affection).toBe(0);
     });
 });

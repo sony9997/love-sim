@@ -90,7 +90,9 @@ export type ExtendedAgentState = {
     socialCircle: string[];
 };
 
+export type Gender = "male" | "female";
 export type Player = {
+    gender?: Gender;
     name: string;
     stats: Stats;
     location: string; // Location ID
@@ -141,4 +143,3 @@ export type Interactable = {
     action: 'move' | 'talk' | 'examine';
     target?: string; // Location ID or Character ID or Item ID
 };
-

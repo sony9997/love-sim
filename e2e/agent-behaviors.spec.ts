@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { createGameState, loadGameState, enableTestMode, getGameState } from './test-helpers';
 
 /**
  * E2E Tests for Agent Behaviors
@@ -12,7 +13,7 @@ import { test, expect, Page } from '@playwright/test';
  */
 
 // Helper function to set initial game state and reload page
-async function setGameState(page: Page, gameState: any) {
+async function setGameState(page: Page, gameState: unknown) {
   await page.evaluate((state) => {
     localStorage.setItem('love-sim-save', JSON.stringify(state));
     location.reload();
@@ -341,107 +342,37 @@ test.describe('Dialogue Loops', () => {
  * Test Suite: Relationship Progression
  */
 test.describe('Relationship Progression', () => {
-  test('affection increases after multiple interactions', async ({ page }) => {
-    await page.goto('/');
-    await setGameState(page, {
-      player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'campus_map' },
-      time: { day: 1, hour: 10, weekday: 0 },
-      relationships: {
-        su_qingqian: { affection: 10, status: 'stranger', eventsSeen: [] },
-        chen_siyao: { affection: 0, status: 'stranger', eventsSeen: [] },
-        ling_ruoyu: { affection: 0, status: 'stranger', eventsSeen: [] },
-        lu_jiaxin: { affection: 0, status: 'stranger', eventsSeen: [] },
-      },
-      agentStates: {
-        su_qingqian: { mood: { base: 'neutral', intensity: 50, triggers: [] }, currentGoal: null, memory: [] },
-        chen_siyao: { mood: { base: 'happy', intensity: 60, triggers: [] }, currentGoal: null, memory: [] },
-        ling_ruoyu: { mood: { base: 'neutral', intensity: 50, triggers: [] }, currentGoal: null, memory: [] },
-        lu_jiaxin: { mood: { base: 'neutral', intensity: 50, triggers: [] }, currentGoal: null, memory: [] },
-      },
-      flags: {},
-      currentScriptId: null,
-      language: 'en',
+  for (const [before, after, boundary] of [
+    ['stranger', 'acquaintance', 50], ['acquaintance', 'friend', 150],
+    ['friend', 'crush', 300], ['crush', 'lover', 500],
+  ] as const) {
+    test(`actual dialogue advances ${before} to ${after} once per day`, async ({page}) => {
+      await page.goto('/');
+      await enableTestMode(page);
+      await loadGameState(page, createGameState({
+        location: 'library', agentStatesFull: true, flags: { prologue_completed: true },
+        relationships: { su_qingqian: { affection: boundary - 10, status: before, eventsSeen: [] } },
+      }));
+      await page.getByRole('button', { name: /Look for Su Qingqian/ }).click();
+      const dialog = page.getByTestId('dialogue-overlay');
+      await dialog.getByText(/Click to continue/).click();
+      await dialog.getByText(/Click to continue/).click();
+      for (const line of ['Hello!', 'See you tomorrow.']) {
+        await dialog.getByRole('textbox').fill(line);
+        await dialog.getByRole('button', { name: 'Send' }).click();
+        await expect(dialog.getByText(/Test response/)).toContainText(line);
+        await dialog.getByText(/Click to continue/).click();
+      }
+      await dialog.getByRole('button', { name: 'Leave' }).click();
+      await expect(dialog).toBeHidden();
+      await page.reload();
+      await page.getByRole('button', { name: /Continue|继续/ }).click();
+      const saved = await getGameState(page);
+      expect(saved?.relationships.su_qingqian).toMatchObject({ affection: boundary, status: after });
+      expect(saved?.flags.met_su_qingqian).toBe(true);
+      expect(saved?.agentStates.su_qingqian.memory).toHaveLength(2);
     });
-
-    // Verify initial state
-    const initialState = await page.evaluate(() => {
-      return JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-    });
-
-    expect(initialState.relationships.su_qingqian.affection).toBe(10);
-    expect(initialState.relationships.su_qingqian.status).toBe('stranger');
-
-    // Advance affection through multiple interactions
-    for (let i = 0; i < 3; i++) {
-      await page.evaluate(() => {
-        const state = JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-        state.relationships.su_qingqian.affection += 20;
-        localStorage.setItem('love-sim-save', JSON.stringify(state));
-      });
-      await page.waitForTimeout(200);
-    }
-
-    // Verify affection increased
-    const updatedState = await page.evaluate(() => {
-      return JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-    });
-
-    expect(updatedState.relationships.su_qingqian.affection).toBeGreaterThan(10);
-
-    // Check that relationship status updated when threshold reached
-    await page.evaluate(() => {
-      const state = JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-      state.relationships.su_qingqian.affection = 60; // Cross acquaintance threshold
-      localStorage.setItem('love-sim-save', JSON.stringify(state));
-    });
-
-    await page.waitForTimeout(200);
-
-    const statusState = await page.evaluate(() => {
-      return JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-    });
-
-    // Status should update based on affection
-    expect(statusState.relationships.su_qingqian.affection).toBe(60);
-  });
-
-  test('relationship status updates based on affection thresholds', async ({ page }) => {
-    await page.goto('/');
-    await setGameState(page, {
-      player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
-      time: { day: 1, hour: 18, weekday: 0 },
-      relationships: {
-        su_qingqian: { affection: 50, status: 'acquaintance', eventsSeen: [] },
-        chen_siyao: { affection: 0, status: 'stranger', eventsSeen: [] },
-        ling_ruoyu: { affection: 0, status: 'stranger', eventsSeen: [] },
-        lu_jiaxin: { affection: 0, status: 'stranger', eventsSeen: [] },
-      },
-      agentStates: {
-        su_qingqian: { mood: { base: 'neutral', intensity: 50, triggers: [] }, currentGoal: null, memory: [] },
-        chen_siyao: { mood: { base: 'happy', intensity: 60, triggers: [] }, currentGoal: null, memory: [] },
-        ling_ruoyu: { mood: { base: 'neutral', intensity: 50, triggers: [] }, currentGoal: null, memory: [] },
-        lu_jiaxin: { mood: { base: 'neutral', intensity: 50, triggers: [] }, currentGoal: null, memory: [] },
-      },
-      flags: {},
-      currentScriptId: null,
-      language: 'en',
-    });
-
-    // Test affection increase
-    await page.evaluate(() => {
-      const state = JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-      state.relationships.su_qingqian.affection += 100;
-      localStorage.setItem('love-sim-save', JSON.stringify(state));
-    });
-
-    await page.waitForTimeout(200);
-
-    const state = await page.evaluate(() => {
-      return JSON.parse(localStorage.getItem('love-sim-save') || '{}');
-    });
-
-    expect(state.relationships.su_qingqian.affection).toBe(150);
-  });
+  }
 
   test('relationship status progression matches thresholds', async ({ page }) => {
     // Status thresholds: stranger(0) -> acquaintance(50) -> friend(150) -> crush(300) -> lover(500)
@@ -777,12 +708,12 @@ test.describe('Memory System', () => {
     });
 
     // Verify positive memory
-    const goodMem = state.agentStates.su_qingqian.memory.find((m: any) => m.id === 'mem_good');
+    const goodMem = state.agentStates.su_qingqian.memory.find((m: { id: string }) => m.id === 'mem_good');
     expect(goodMem).toBeDefined();
     expect(goodMem.emotionalValence).toBe(30);
 
     // Verify negative memory
-    const badMem = state.agentStates.su_qingqian.memory.find((m: any) => m.id === 'mem_bad');
+    const badMem = state.agentStates.su_qingqian.memory.find((m: { id: string }) => m.id === 'mem_bad');
     expect(badMem).toBeDefined();
     expect(badMem.emotionalValence).toBe(-25);
   });

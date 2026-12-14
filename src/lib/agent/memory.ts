@@ -1,10 +1,10 @@
-import { AgentMemory, CharacterId, Time } from '../game-data/types';
+import { AgentMemory, Time } from '../game-data/types';
 
 export type ContextMessage = {
     role: 'user' | 'assistant';
     content: string;
     timestamp: number;
-    metadata?: Record<string, any>;
+    metadata?: Record<string, unknown>;
 };
 
 export class ConversationContext {
@@ -15,7 +15,7 @@ export class ConversationContext {
         this.maxTurns = maxTurns;
     }
 
-    addMessage(role: 'user' | 'assistant', content: string, metadata?: Record<string, any>) {
+    addMessage(role: 'user' | 'assistant', content: string, metadata?: Record<string, unknown>) {
         this.history.push({ role, content, timestamp: Date.now(), metadata });
         if (this.history.length > this.maxTurns) {
             this.history.shift(); // Remove oldest
@@ -38,17 +38,18 @@ export class ConversationContext {
 /**
  * Add a new memory to agent's memory
  */
-export function addAgentMemory(
-    agentState: any,
+export function addAgentMemory<T extends { memory: AgentMemory[]; currentTime?: Time }>(
+    agentState: T,
     content: string,
     type: AgentMemory['type'] = 'event',
     emotionalValence: number = 0,
-): any {
+    timestamp: Time = agentState.currentTime ?? { day: 1, hour: 12, weekday: 0 },
+): T {
     const newMemory: AgentMemory = {
         id: `mem_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         type,
         content,
-        timestamp: { day: agentState.currentTime?.day || 1, hour: agentState.currentTime?.hour || 12, weekday: agentState.currentTime?.weekday || 0 },
+        timestamp,
         emotionalValence,
         strength: Math.abs(emotionalValence),
         associatedCharacters: [],
@@ -63,8 +64,8 @@ export function addAgentMemory(
 /**
  * Check if agent remembers a specific topic
  */
-export function hasAgentMemory(agentState: any, keyword: string): boolean {
-    return agentState.memory.some((mem: AgentMemory) =>
+export function hasAgentMemory(agentState: { memory: { content: string }[] }, keyword: string): boolean {
+    return agentState.memory.some((mem) =>
         mem.content.toLowerCase().includes(keyword.toLowerCase()),
     );
 }
@@ -72,6 +73,6 @@ export function hasAgentMemory(agentState: any, keyword: string): boolean {
 /**
  * Get recent memories for context
  */
-export function getRecentMemories(agentState: any, count: number = 3): AgentMemory[] {
+export function getRecentMemories<T>(agentState: { memory: T[] }, count: number = 3): T[] {
     return agentState.memory.slice(-count);
 }

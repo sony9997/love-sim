@@ -8,10 +8,10 @@ import {
     removeFromSocialCircle,
     calculateConnectionStrength,
 } from './relationship';
-import { GameState, RelationshipStatus, Time, CharacterId } from '../game-data/types';
+import { GameState, CharacterId, ExtendedAgentState } from '../game-data/types';
 
 // Helper to create complete agent state
-function createCompleteAgentState(charId: CharacterId): any {
+function createCompleteAgentState(): ExtendedAgentState {
     return {
         personality: ['cold'],
         coreValues: ['Rules'],
@@ -110,10 +110,10 @@ describe('Relationship System', () => {
                 lu_jiaxin: { affection: 0, status: 'stranger', eventsSeen: [] },
             },
             agentStates: {
-                su_qingqian: createCompleteAgentState('su_qingqian'),
-                chen_siyao: createCompleteAgentState('chen_siyao'),
-                ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                su_qingqian: createCompleteAgentState(),
+                chen_siyao: createCompleteAgentState(),
+                ling_ruoyu: createCompleteAgentState(),
+                lu_jiaxin: createCompleteAgentState(),
             },
             flags: {},
             currentScriptId: null,
@@ -156,12 +156,12 @@ describe('Relationship System', () => {
             const state = createGameState({
                 agentStates: {
                     su_qingqian: {
-                        ...createCompleteAgentState('su_qingqian'),
+                        ...createCompleteAgentState(),
                         recentInteractions: [{ charId: 'player' as CharacterId, content: 'Hello', timestamp: { day: 1, hour: 10, weekday: 0 } }],
                     },
-                    chen_siyao: createCompleteAgentState('chen_siyao'),
-                    ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                    lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                    chen_siyao: createCompleteAgentState(),
+                    ling_ruoyu: createCompleteAgentState(),
+                    lu_jiaxin: createCompleteAgentState(),
                 },
             });
 
@@ -172,18 +172,20 @@ describe('Relationship System', () => {
 
     describe('updatePerceivedAffection', () => {
         it('should update affection value', () => {
-            const agentState = {
-                perceivedAffection: { su_qingqian: 50 },
-            } as any;
+            const agentState: ExtendedAgentState = {
+                ...createCompleteAgentState(),
+                perceivedAffection: { ...createCompleteAgentState().perceivedAffection,  su_qingqian: 50  },
+            };
 
             const newState = updatePerceivedAffection(agentState, 'su_qingqian', 75);
             expect(newState.perceivedAffection.su_qingqian).toBe(75);
         });
 
         it('should clamp affection between 0 and 1000', () => {
-            const agentState = {
-                perceivedAffection: {},
-            } as any;
+            const agentState: ExtendedAgentState = {
+                ...createCompleteAgentState(),
+                perceivedAffection: { ...createCompleteAgentState().perceivedAffection,  },
+            };
 
             const newState1 = updatePerceivedAffection(agentState, 'su_qingqian', -10);
             expect(newState1.perceivedAffection.su_qingqian).toBe(0);
@@ -195,18 +197,20 @@ describe('Relationship System', () => {
 
     describe('addToSocialCircle', () => {
         it('should add character to social circle', () => {
-            const agentState = {
+            const agentState: ExtendedAgentState = {
+                ...createCompleteAgentState(),
                 socialCircle: [],
-            } as any;
+            };
 
             const newState = addToSocialCircle(agentState, 'su_qingqian');
             expect(newState.socialCircle).toContain('su_qingqian');
         });
 
         it('should not add duplicate characters', () => {
-            const agentState = {
+            const agentState: ExtendedAgentState = {
+                ...createCompleteAgentState(),
                 socialCircle: ['su_qingqian'],
-            } as any;
+            };
 
             const newState = addToSocialCircle(agentState, 'su_qingqian');
             expect(newState.socialCircle.length).toBe(1);
@@ -215,9 +219,10 @@ describe('Relationship System', () => {
 
     describe('removeFromSocialCircle', () => {
         it('should remove character from social circle', () => {
-            const agentState = {
+            const agentState: ExtendedAgentState = {
+                ...createCompleteAgentState(),
                 socialCircle: ['su_qingqian', 'chen_siyao'],
-            } as any;
+            };
 
             const newState = removeFromSocialCircle(agentState, 'su_qingqian');
             expect(newState.socialCircle).not.toContain('su_qingqian');
@@ -227,28 +232,32 @@ describe('Relationship System', () => {
 
     describe('calculateConnectionStrength', () => {
         it('should calculate strength based on mutual affection', () => {
-            const agent1 = {
-                perceivedAffection: { chen_siyao: 100 },
+            const agent1: ExtendedAgentState = {
+                ...createCompleteAgentState(),
+                perceivedAffection: { ...createCompleteAgentState().perceivedAffection,  chen_siyao: 100  },
                 socialCircle: [],
-            } as any;
-            const agent2 = {
-                perceivedAffection: { su_qingqian: 80 },
+            };
+            const agent2: ExtendedAgentState = {
+                ...createCompleteAgentState(),
+                perceivedAffection: { ...createCompleteAgentState().perceivedAffection,  su_qingqian: 80  },
                 socialCircle: [],
-            } as any;
+            };
 
             const strength = calculateConnectionStrength(agent1, agent2);
             expect(strength).toBeCloseTo(90, 0);
         });
 
         it('should bonus for mutual acquaintance', () => {
-            const agent1 = {
-                perceivedAffection: { chen_siyao: 60 },
+            const agent1: ExtendedAgentState = {
+                ...createCompleteAgentState(),
+                perceivedAffection: { ...createCompleteAgentState().perceivedAffection,  chen_siyao: 60  },
                 socialCircle: ['chen_siyao'],
-            } as any;
-            const agent2 = {
-                perceivedAffection: { su_qingqian: 60 },
+            };
+            const agent2: ExtendedAgentState = {
+                ...createCompleteAgentState(),
+                perceivedAffection: { ...createCompleteAgentState().perceivedAffection,  su_qingqian: 60  },
                 socialCircle: ['su_qingqian'],
-            } as any;
+            };
 
             const strength = calculateConnectionStrength(agent1, agent2);
             expect(strength).toBeGreaterThan(50);

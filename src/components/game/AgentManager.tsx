@@ -5,18 +5,8 @@ import { useGameStore } from '@/lib/store';
 import { CharacterId } from '@/lib/game-data/types';
 import { createAgentState } from '@/lib/agent/core';
 import { getScheduledLocation } from '@/lib/agent/scheduler';
-import { AIService } from '@/lib/ai-service';
-
-/**
- * AgentManager Component
- *
- * Manages autonomous agent behaviors:
- * - Schedule-based location updates
- * - Proactive dialogue triggering
- * - Agent action decisions
- */
 export default function AgentManager() {
-    const { time, gamePhase, agentStates, relationships } = useGameStore();
+    const { time, gamePhase } = useGameStore();
 
     useEffect(() => {
         if (gamePhase !== 'playing') return;
@@ -27,10 +17,10 @@ export default function AgentManager() {
         let updatesNeeded = false;
 
         charIds.forEach((charId) => {
-            const agentState = newAgentStates[charId] as any;
-            if (!agentState) {
+            const agentState = newAgentStates[charId];
+            if (!agentState || !("currentLocation" in agentState)) {
                 // Initialize agent state if not present
-                newAgentStates[charId] = createAgentState(charId);
+                newAgentStates[charId] = { ...createAgentState(charId), currentLocation: getScheduledLocation(charId, time) };
                 updatesNeeded = true;
                 return;
             }
@@ -45,8 +35,6 @@ export default function AgentManager() {
                 updatesNeeded = true;
             }
 
-            // Check for proactive dialogue opportunities
-            // This would be triggered by event system in a full implementation
         });
 
         if (updatesNeeded) {

@@ -3,7 +3,7 @@ import { createAgentState, checkProactiveDialogue, decideAgentAction, updateAgen
 import { ExtendedAgentState, CharacterId, Relationship } from '../game-data/types';
 
 // Helper to create complete agent state
-function createCompleteAgentState(charId: CharacterId): ExtendedAgentState {
+function createCompleteAgentState(): ExtendedAgentState {
     return {
         personality: ['cold'],
         coreValues: ['Rules'],
@@ -74,15 +74,15 @@ describe('Agent Core', () => {
 
     describe('checkProactiveDialogue', () => {
         it('should not trigger dialogue if locations differ', async () => {
-            const agentState = createCompleteAgentState('su_qingqian');
+            const agentState = createCompleteAgentState();
             agentState.currentLocation = 'library';
 
             const gameState = createCompleteGameState(
                 {
                     su_qingqian: agentState,
-                    chen_siyao: createCompleteAgentState('chen_siyao'),
-                    ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                    lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                    chen_siyao: createCompleteAgentState(),
+                    ling_ruoyu: createCompleteAgentState(),
+                    lu_jiaxin: createCompleteAgentState(),
                 },
                 {
                     su_qingqian: { affection: 100, status: 'friend', eventsSeen: [] },
@@ -98,15 +98,15 @@ describe('Agent Core', () => {
         });
 
         it('should not trigger dialogue if affection is too low', async () => {
-            const agentState = createCompleteAgentState('su_qingqian');
+            const agentState = createCompleteAgentState();
             agentState.currentLocation = 'library';
 
             const gameState = createCompleteGameState(
                 {
                     su_qingqian: agentState,
-                    chen_siyao: createCompleteAgentState('chen_siyao'),
-                    ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                    lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                    chen_siyao: createCompleteAgentState(),
+                    ling_ruoyu: createCompleteAgentState(),
+                    lu_jiaxin: createCompleteAgentState(),
                 },
                 {
                     su_qingqian: { affection: 10, status: 'stranger', eventsSeen: [] },
@@ -126,7 +126,7 @@ describe('Agent Core', () => {
             const randomSpy = vi.spyOn(Math, 'random');
             randomSpy.mockReturnValue(0.1); // Low value to trigger dialogue
 
-            const agentState = createCompleteAgentState('su_qingqian');
+            const agentState = createCompleteAgentState();
             agentState.currentLocation = 'library';
             agentState.mood.base = 'happy';
             agentState.mood.intensity = 80;
@@ -134,9 +134,9 @@ describe('Agent Core', () => {
             const gameState = createCompleteGameState(
                 {
                     su_qingqian: agentState,
-                    chen_siyao: createCompleteAgentState('chen_siyao'),
-                    ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                    lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                    chen_siyao: createCompleteAgentState(),
+                    ling_ruoyu: createCompleteAgentState(),
+                    lu_jiaxin: createCompleteAgentState(),
                 },
                 {
                     su_qingqian: { affection: 100, status: 'friend', eventsSeen: [] },
@@ -160,15 +160,15 @@ describe('Agent Core', () => {
             const randomSpy = vi.spyOn(Math, 'random');
             randomSpy.mockReturnValue(0.1); // Low value to trigger INTERACT
 
-            const agentState = createCompleteAgentState('su_qingqian');
+            const agentState = createCompleteAgentState();
             agentState.currentLocation = 'library';
 
             const gameState = createCompleteGameState(
                 {
                     su_qingqian: agentState,
-                    chen_siyao: createCompleteAgentState('chen_siyao'),
-                    ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                    lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                    chen_siyao: createCompleteAgentState(),
+                    ling_ruoyu: createCompleteAgentState(),
+                    lu_jiaxin: createCompleteAgentState(),
                 },
                 {
                     su_qingqian: { affection: 100, status: 'friend', eventsSeen: [] },
@@ -186,15 +186,15 @@ describe('Agent Core', () => {
         });
 
         it('should return IDLE when locations differ', () => {
-            const agentState = createCompleteAgentState('su_qingqian');
+            const agentState = createCompleteAgentState();
             agentState.currentLocation = 'library';
 
             const gameState = createCompleteGameState(
                 {
                     su_qingqian: agentState,
-                    chen_siyao: createCompleteAgentState('chen_siyao'),
-                    ling_ruoyu: createCompleteAgentState('ling_ruoyu'),
-                    lu_jiaxin: createCompleteAgentState('lu_jiaxin'),
+                    chen_siyao: createCompleteAgentState(),
+                    ling_ruoyu: createCompleteAgentState(),
+                    lu_jiaxin: createCompleteAgentState(),
                 },
                 {
                     su_qingqian: { affection: 100, status: 'friend', eventsSeen: [] },

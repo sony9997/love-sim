@@ -1,3 +1,4 @@
+import type { GameState } from '@/lib/game-data/types';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,58 +7,12 @@ import { useGameStore } from '@/lib/store';
 // Mock framer-motion before importing the component
 vi.mock('framer-motion', () => ({
     motion: {
-        div: ({ children, className, ...props }: any) => <div className={className} {...props}>{children}</div>,
-        button: ({ children, className, onClick, ...props }: any) => (
-            <button className={className} onClick={onClick} {...props}>{children}</button>
-        ),
-        span: ({ children, className }: any) => <span className={className}>{children}</span>,
-        img: ({ src, alt, className }: any) => <img src={src} alt={alt} className={className} />,
+        div: ({ children, className, 'data-testid': id }: React.ComponentProps<'div'> & { 'data-testid'?: string }) =>
+            <div data-testid={id} className={className}>{children}</div>,
+        button: ({ children, className, onClick, 'data-testid': id }: React.ComponentProps<'button'> & { 'data-testid'?: string }) =>
+            <button data-testid={id} className={className} onClick={onClick}>{children}</button>,
     },
     AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-}));
-
-// Mock the i18n
-vi.mock('@/lib/i18n', () => ({
-    getTranslation: (lang: string, key: string) => {
-        const translations: Record<string, any> = {
-            en: {
-                agentVisualization: {
-                    title: 'Agent Dashboard',
-                    location: 'Location',
-                    mood: 'Mood',
-                    activity: 'Activity',
-                    affection: 'Affection',
-                    status: 'Status',
-                    memories: 'Recent Memories',
-                    goals: 'Current Goals',
-                    hide: 'Hide Dashboard',
-                    show: 'Show Dashboard',
-                },
-            },
-            zh: {
-                agentVisualization: {
-                    title: '角色状态面板',
-                    location: '当前位置',
-                    mood: '情绪',
-                    activity: '活动',
-                    affection: '好感度',
-                    status: '关系',
-                    memories: '近期记忆',
-                    goals: '当前目标',
-                    hide: '隐藏面板',
-                    show: '显示面板',
-                },
-            },
-        };
-        const keys = key.split('.');
-        let value: any = translations[lang] || translations.en;
-        for (const k of keys) {
-            if (value && typeof value === 'object') {
-                value = value[k];
-            }
-        }
-        return typeof value === 'string' ? value : key;
-    },
 }));
 
 // Mock CHARACTERS
@@ -157,7 +112,7 @@ describe('AgentVisualization', () => {
 
     it('should display all 4 characters in the dashboard when visible', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: {
                 name: 'Lin Xuan',
                 stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 },
@@ -270,7 +225,7 @@ describe('AgentVisualization', () => {
 
     it('should show character name in English when language is en', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -320,7 +275,7 @@ describe('AgentVisualization', () => {
 
     it('should show character name in Chinese when language is zh', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -370,7 +325,7 @@ describe('AgentVisualization', () => {
 
     it('should display current location for each character', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -421,7 +376,7 @@ describe('AgentVisualization', () => {
 
     it('should display mood with color coding for happy mood', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -471,7 +426,7 @@ describe('AgentVisualization', () => {
 
     it('should display mood with color coding for sad mood', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -521,7 +476,7 @@ describe('AgentVisualization', () => {
 
     it('should display affection level and relationship status', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -577,7 +532,7 @@ describe('AgentVisualization', () => {
 
     it('should display recent memories', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -632,7 +587,7 @@ describe('AgentVisualization', () => {
 
     it('should show the current activity for each character', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -685,7 +640,7 @@ describe('AgentVisualization', () => {
 
     it('should show character current goal', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {
@@ -751,7 +706,7 @@ describe('AgentVisualization', () => {
 
     it('should display mood intensity percentage', async () => {
         const user = userEvent.setup();
-        const mockState = {
+        const mockState: GameState = {
             player: { name: 'Lin Xuan', stats: { intelligence: 10, charm: 10, fitness: 10, money: 1000 }, location: 'dorm_room' },
             time: { day: 1, hour: 12, weekday: 0 },
             relationships: {

@@ -57,7 +57,7 @@ export function getScheduledLocation(agentId: CharacterId, time: Time): Location
 
     for (const schedule of schedules) {
         const [start, end] = schedule.timeSlot.split('-').map(parseTime);
-        if (time.hour >= start && time.hour < end) {
+        if (time.hour >= 0 && time.hour < 24 && (start > end ? time.hour >= start || time.hour < end : time.hour >= start && time.hour < end)) {
             return schedule.defaultLocation;
         }
     }

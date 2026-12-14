@@ -1,3 +1,4 @@
+import { men } from "../../desktop/story";
 import { CharacterId, LocationId, Stats, LocalizedText, GameState } from './types';
 
 export type Emotion = 'default' | 'happy' | 'angry' | 'sad' | 'blush';
@@ -31,6 +32,13 @@ export type Script = {
     actions: ScriptAction[];
 };
 
+const firstWish: ScriptAction = {
+    type: 'dialogue', speaker: 'player', text: {
+        en: 'My goal? To survive the exams... and maybe, just maybe, find a girlfriend.',
+        zh: '我的目标？通过考试……也许，只是也许，找个女朋友。'
+    }
+};
+
 export const SCRIPTS: Record<string, Script> = {
     // ==========================================
     // PROLOGUE
@@ -38,7 +46,7 @@ export const SCRIPTS: Record<string, Script> = {
     prologue: {
         id: 'prologue',
         actions: [
-            { type: 'background', image: '/assets/backgrounds/campus_map.png' },
+            { type: 'background', image: '/assets/backgrounds/spring.png' },
             {
                 type: 'dialogue', speaker: 'narrator', text: {
                     en: 'September 1st. The air is humid and misty.',
@@ -57,12 +65,7 @@ export const SCRIPTS: Record<string, Script> = {
                     zh: '从今天起，我就是金融系的大一新生了。'
                 }
             },
-            {
-                type: 'dialogue', speaker: 'player', text: {
-                    en: 'My goal? To survive the exams... and maybe, just maybe, find a girlfriend.',
-                    zh: '我的目标？通过考试……也许，只是也许，找个女朋友。'
-                }
-            },
+            firstWish,
             {
                 type: 'dialogue', speaker: 'narrator', text: {
                     en: 'You stand at the main gate, suitcase in hand.',
@@ -251,3 +254,27 @@ export const SCRIPTS: Record<string, Script> = {
         ],
     },
 };
+
+const openings = {
+    su_qingqian: ["西窗边，一个穿深蓝外套的男生合上速写本，叫住了你。", "A young man by the west window closes his sketchbook and calls out to you.", "You dropped your library card. Did you draw that little library on the back?"],
+    chen_siyao: ["一个金发男生摘下耳机，沿着你刚才吹的旋律哼了起来。", "A blond student slips off his headphones and hums the tune you just whistled.", "Was that you whistling? I’ve spent two weeks on this song, and you just wrote the ending."],
+    ling_ruoyu: ["实验室没开灯。一个戴圆框眼镜的男生朝你招手。", "A young man in round glasses waves you into the dark lab.", "Leave the lights off. Doesn’t the ceiling look like the sea? My star projector went a little wrong."],
+    lu_jiaxin: ["红发吉他手从台上跳下来，指了指你的镜头。", "A red-haired guitarist steps off the stage and points to your camera.", "Was my solo that good, or were you taking pictures of the cat on my amp?"],
+};
+export const femaleScripts: Record<string, Script> = {
+    ...SCRIPTS,
+    prologue: { ...SCRIPTS.prologue, actions: SCRIPTS.prologue.actions.map(action =>
+        action === firstWish
+            ? { ...action, text: { zh: "我叫林夏。希望今年能拍出喜欢的照片，也许……还会遇见喜欢的男生。", en: "I’m Lin Xia. This year I want to take photos I love… and maybe meet a guy I like." } }
+            : action) },
+};
+for (const id of Object.keys(openings) as CharacterId[]) {
+    const [zh, en, greeting] = openings[id];
+    const key = "meet_" + id;
+    femaleScripts[key] = { id: key, actions: [
+        { type: "dialogue", speaker: "narrator", text: { zh, en } },
+        { type: "dialogue", speaker: id, text: { zh: men[id].greeting, en: greeting } },
+        { type: "input", prompt: { en: "What do you say?", zh: "你想说什么？" } },
+        { type: "end" },
+    ] };
+}

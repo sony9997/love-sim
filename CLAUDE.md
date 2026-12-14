@@ -4,7 +4,7 @@
 
 ## 快速开始
 
-**Love Sim** 是一个恋爱模拟游戏（视觉小说风格），基于 Next.js 16 构建，由 Google Gemini AI 驱动动态角色对话。
+**Love Sim** 是一个恋爱模拟游戏（视觉小说风格），基于 Next.js 16 构建，提供离线角色对话和 macOS 悬浮桌面版。
 
 ### 开发命令
 
@@ -21,13 +21,7 @@
 
 ### 环境配置
 
-创建 `.env.local` 文件：
-
-```
-NEXT_PUBLIC_GEMINI_API_KEY=your_google_gemini_api_key
-```
-
-API 密钥也支持从 `GEMINI_API_KEY` 环境变量读取作为备选。
+默认保持离线。可选 OpenAI 兼容接口的设置和启用条件见 `docs/desktop.md` 和 `desktop/ai.env.example`。测试使用虚构配置，不访问真实模型。
 
 ## 项目架构
 
@@ -39,7 +33,7 @@ API 密钥也支持从 `GEMINI_API_KEY` 环境变量读取作为备选。
 - **样式**: Tailwind CSS 4
 - **动画**: Framer Motion 12.23.24
 - **测试**: Playwright 1.57.0
-- **AI**: Google Gemini 2.5 Flash
+- **AI**: 可选 OpenAI 兼容 Chat Completions
 
 ### 核心架构
 
@@ -64,7 +58,7 @@ src/
     │   ├── locations.ts   # 位置数据
     │   └── scripts.ts     # 预定义对话脚本
     ├── store.ts           # Zustand 游戏状态 (useGameStore)
-    ├── ai-service.ts      # Gemini API 集成
+    ├── ai-service.ts      # 离线短句及可选模型接口
     └── i18n.ts            # 国际化 (en/zh)
 ```
 
@@ -84,13 +78,13 @@ src/
 
 ### 对话系统
 
-对话系统支持**预定义脚本和动态 AI 交互**：
+对话系统支持**预定义脚本和自由输入**：
 
 1. **预定义脚本**: 在 `scripts.ts` 的 `SCRIPTS` 对象中注册
-2. **动态 AI**: 当 `scriptId` 匹配角色 ID 时，系统：
+2. **角色对话**: 当 `scriptId` 匹配角色 ID 时，系统：
    - 检查"首次相遇"标记 (`met_<charId>`)
    - 如果未相遇，播放预定义的 `meet_<charId>` 脚本
-   - 否则调用 `AIService.getAgentResponse()` 进行 AI 对话
+   - 否则调用 `AIService.getAgentResponse()` 获取角色回复
 
 **脚本动作**:
 - `dialogue` - 角色/说话者对话，可选情绪
@@ -101,18 +95,9 @@ src/
 - `input` - 玩家文本输入
 - `end` - 结束当前脚本
 
-**AI 对话循环**:
-- 玩家与角色对话 → AI 生成回复 → 显示对话，提供"继续聊天"或"离开"选项
-- "继续聊天"回到角色 ID，触发新的 AI 回复
-- "离开"跳转到 `end_conversation`
+### 角色回复 (`lib/ai-service.ts`)
 
-### AI 服务 (`lib/ai-service.ts`)
-
-使用 Google Gemini 2.5 Flash API，包含以下方法：
-
-- **`getAgentResponse(characterId, playerInput, gameState)`**: 根据系统提示、上下文（时间、位置、关系、情绪、目标）生成角色对话
-- **`getCharacterAction(characterId, gameState)`**: AI 决定角色应该在哪里
-- **`getDirectorEvent(gameState)`**: 高层事件策划的占位符
+玩家发送消息后，`getAgentResponse` 默认使用本地台词。仅在本机开发服务器明确启用且配置完整时，可选用兼容接口生成对话。角色行动和事件始终由游戏逻辑处理。
 
 角色提示定义在 `lib/game-data/characters.ts`，包含性格、语气和当前目标。
 
@@ -131,7 +116,7 @@ src/
 支持的语言: 'en' (English), 'zh' (简体中文)
 
 - UI 文本在 `lib/i18n.ts` 中定义 (`UI_TEXT` 对象，包含嵌套键)
-- 角色对话通过 AI 提示支持多语言
+- 本地角色台词支持中英双语
 - 主菜单中的语言切换调用 `setLanguage()` store 操作
 
 ## 当前进度 (Checkpoint: e2e-tests-passing)

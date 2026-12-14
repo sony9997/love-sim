@@ -181,7 +181,10 @@ export class EventSystem {
     }
 
     private handleTimeAdvance(state: GameState, event: GameEvent): GameState {
-        // This would be implemented when scheduler is integrated
-        return state;
+        const { hours } = event.payload as TimeAdvancePayload;
+        if (!Number.isFinite(hours) || hours < 0) return state;
+        const total = state.time.hour + hours;
+        const days = Math.floor(total / 24);
+        return { ...state, time: { hour: total % 24, day: state.time.day + days, weekday: (state.time.weekday + days) % 7 } };
     }
 }

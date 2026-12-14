@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>studio.mistcity.lovesim.companion</string>
+    <key>CFBundleName</key><string>浮光恋曲</string>
+    <key>CFBundleExecutable</key><string>LoveSim</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.8.5</string>
+    <key>CFBundleIconFile</key><string>Fuguang</string>
+    <key>CFBundleVersion</key><string>11</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
